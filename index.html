@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bit (BIT) Explorer & Mempool • Live Ledger</title>
+  <title>Bit (BIT) Explorer & Mempool • Multi-Peer Ledger</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap');
@@ -75,7 +75,7 @@
 
   <div id="explorerCard" class="app-frame relative w-full max-w-[430px] h-full max-h-[820px] rounded-[28px] flex flex-col px-3.5 py-3 sm:px-4 sm:py-3.5 overflow-hidden">
 
-    <!-- HEADER WITH BIT LOGO & NODE STATUS -->
+    <!-- HEADER WITH BIT LOGO & ACTIVE PEER STATUS -->
     <header class="flex items-center justify-between gap-2 shrink-0 pb-2 border-b border-slate-800/80">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-[46px] h-[46px] rounded-full flex items-center justify-center shrink-0">
@@ -105,15 +105,15 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="text-sm font-extrabold tracking-tight text-white truncate">Bit Explorer</span>
-            <span class="mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">BIT</span>
+            <span class="mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">BIT P2P</span>
           </div>
-          <div id="txtNodeEndpoint" class="mono text-[10px] text-slate-400 truncate">Syncing ledger...</div>
+          <div id="txtNodeEndpoint" class="mono text-[10px] text-slate-400 truncate">Menghubungkan ke peer...</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
         <span id="badgeLiveLink" class="mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-          LOCAL/NODE
+          0/0 PEER
         </span>
         <button id="btnRefreshNow" type="button" onclick="refreshAllLedgerData(true)" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 border border-slate-700">
           Sync
@@ -148,43 +148,46 @@
       </div>
     </section>
 
-    <!-- NODE URL & FILTER BAR -->
+    <!-- MULTI-PEER INPUT & FILTER BAR -->
     <section class="mt-2 shrink-0 space-y-1.5">
       <div class="flex items-center gap-1.5">
-        <input id="inpExplorerNodeUrl" type="url" placeholder="https://....trycloudflare.com atau http://127.0.0.1:3000" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-2.5 py-1.5 mono text-[10px] text-sky-200" />
-        <button id="btnApplyNode" type="button" onclick="applyCustomNodeUrl()" class="amber-cta px-3 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0">
-          Set Node
+        <input id="inpAddPeerUrl" type="url" placeholder="Tambah URL peer (https://... atau http://127.0.0.1:3000)" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-2.5 py-1.5 mono text-[10px] text-sky-200" />
+        <button id="btnAddPeer" type="button" onclick="addPeerFromInput()" class="amber-cta px-3 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0">
+          + Peer
         </button>
       </div>
 
-      <div class="grid grid-cols-4 gap-1">
-        <button id="tabAll" type="button" onclick="setActiveTab('all')" class="py-1.5 rounded-lg mono text-[10px] font-bold bg-amber-400 text-slate-950">
+      <div class="grid grid-cols-5 gap-1">
+        <button id="tabAll" type="button" onclick="setActiveTab('all')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-amber-400 text-slate-950">
           Semua
         </button>
-        <button id="tabBlocks" type="button" onclick="setActiveTab('blocks')" class="py-1.5 rounded-lg mono text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
+        <button id="tabBlocks" type="button" onclick="setActiveTab('blocks')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
           Blok
         </button>
-        <button id="tabTx" type="button" onclick="setActiveTab('tx')" class="py-1.5 rounded-lg mono text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
-          Transaksi
+        <button id="tabTx" type="button" onclick="setActiveTab('tx')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
+          Tx
         </button>
-        <button id="tabMempool" type="button" onclick="setActiveTab('mempool')" class="py-1.5 rounded-lg mono text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
+        <button id="tabMempool" type="button" onclick="setActiveTab('mempool')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
           Mempool
+        </button>
+        <button id="tabPeers" type="button" onclick="setActiveTab('peers')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
+          Peers
         </button>
       </div>
 
-      <input id="inpSearchFilter" type="text" oninput="renderExplorerFeed()" placeholder="Filter alamat bs:..., hash blok, txId, atau tipe aktivitas..." class="w-full rounded-xl bg-slate-950/80 border border-slate-800 focus:border-violet-400 focus:outline-none px-2.5 py-1.5 mono text-[10px] text-slate-200" />
+      <input id="inpSearchFilter" type="text" oninput="renderExplorerFeed()" placeholder="Filter alamat bs:..., hash blok, txId, URL peer, atau aktivitas..." class="w-full rounded-xl bg-slate-950/80 border border-slate-800 focus:border-violet-400 focus:outline-none px-2.5 py-1.5 mono text-[10px] text-slate-200" />
     </section>
 
-    <!-- LIVE LEDGER / BLOCKS / TX / MEMPOOL FEED -->
+    <!-- LIVE LEDGER / BLOCKS / TX / MEMPOOL / PEERS FEED -->
     <main id="explorerFeedList" class="flex-1 min-h-0 mt-2 overflow-y-auto custom-scroll space-y-1.5 pr-0.5">
       <div class="panel-dark rounded-xl p-3 text-center mono text-[11px] text-slate-400">
-        Memuat buku besar Bit (BIT)...
+        Memuat buku besar & daftar peer Bit (BIT)...
       </div>
     </main>
 
     <!-- FOOTER STATUS -->
     <footer class="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[9.5px] mono text-slate-400 shrink-0">
-      <span id="txtLastSync" class="truncate">Auto-sync: aktif</span>
+      <span id="txtLastSync" class="truncate">Failover: aktif</span>
       <span id="txtLedgerAudit" class="text-emerald-300 shrink-0">Ledger: OK</span>
     </footer>
   </div>
@@ -197,12 +200,12 @@
     const MIN_FEE_CENTS = 1n;
     const MAX_FEE_CENTS = 210n;
     const BASE_DIFFICULTY = 18;
-    const MAX_DIFFICULTY = 64;
     const MAX_TARGET_256 = (1n << 256n) - 1n;
 
     const STORAGE_KEY = "bitcent_210k_v2_state";
     const ENC_STORAGE_KEY = "bitcent_210k_v3_enc";
     const ENC_SALT_KEY = "bitcent_210k_v3_salt";
+    const PEERS_STORAGE_KEY = "bitcent_p2p_peers_v1";
     const IDB_DB_NAME = "BitcentConsensusIDB";
     const IDB_STORE_NAME = "state_store";
     const IDB_RECORD_KEY = "primary_snapshot";
@@ -218,17 +221,19 @@
       "bitcent_state"
     ];
 
+    const DEFAULT_PEERS = ["http://127.0.0.1:3000"];
+
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
 
     const explorerState = {
-      nodeUrl: "http://127.0.0.1:3000",
-      nodeConnected: false,
+      peers: [...DEFAULT_PEERS],
+      peerHealth: new Map(),
+      activePeerUrl: "",
       chain: [],
       mempool: [],
       powLogs: [],
       walletsVault: {},
-      activeWalletAddress: "",
       hashrate: 0,
       peakHashrate: 0,
       activeMiners: 1,
@@ -237,33 +242,73 @@
       filterQuery: ""
     };
 
+    function normalizePeerUrl(raw) {
+      const s = String(raw || "").trim().replace(/\/+$/, "");
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function savePeersList() {
+      try {
+        localStorage.setItem(PEERS_STORAGE_KEY, JSON.stringify(explorerState.peers));
+        if (explorerState.activePeerUrl) {
+          localStorage.setItem("bitcent_node_url", explorerState.activePeerUrl);
+        }
+      } catch (_) {}
+    }
+
+    function addPeerUrl(rawUrl) {
+      const clean = normalizePeerUrl(rawUrl);
+      if (!clean) return false;
+      if (!explorerState.peers.includes(clean)) {
+        explorerState.peers.push(clean);
+      }
+      if (!explorerState.activePeerUrl) {
+        explorerState.activePeerUrl = clean;
+      }
+      savePeersList();
+      return true;
+    }
+
+    function removePeerUrl(urlToRemove) {
+      const clean = normalizePeerUrl(urlToRemove);
+      explorerState.peers = explorerState.peers.filter((p) => p !== clean);
+      explorerState.peerHealth.delete(clean);
+      if (explorerState.activePeerUrl === clean) {
+        explorerState.activePeerUrl = explorerState.peers[0] || "";
+      }
+      savePeersList();
+      renderSummaryHeader();
+      renderExplorerFeed();
+    }
+
+    async function addPeerFromInput() {
+      const inp = document.getElementById("inpAddPeerUrl");
+      const ok = addPeerUrl(inp ? inp.value : "");
+      if (!ok) return;
+      if (inp) inp.value = "";
+      await refreshAllLedgerData(true);
+    }
+
     function toHex(uint8Arr) {
       let out = "";
-      for (let i = 0; i < uint8Arr.length; i++) {
-        out += uint8Arr[i].toString(16).padStart(2, "0");
-      }
+      for (let i = 0; i < uint8Arr.length; i++) out += uint8Arr[i].toString(16).padStart(2, "0");
       return out;
     }
 
     function fromHex(hexStr) {
       const clean = String(hexStr || "").trim().toLowerCase().replace(/^0x/, "");
       const out = new Uint8Array(clean.length / 2);
-      for (let i = 0; i < out.length; i++) {
-        out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-      }
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
       return out;
     }
 
     async function sha256(bytes) {
-      const buf = await crypto.subtle.digest("SHA-256", bytes);
-      return new Uint8Array(buf);
+      return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
     }
 
     async function dsha256Hex(payload) {
       const raw = typeof payload === "string" ? encoder.encode(payload) : payload;
-      const h1 = await sha256(raw);
-      const h2 = await sha256(h1);
-      return toHex(h2);
+      return toHex(await sha256(await sha256(raw)));
     }
 
     function formatCents(centsBigInt) {
@@ -433,6 +478,15 @@
       return { valid: true, badIndex: -1, reason: "ok" };
     }
 
+    function estimateChainWork(chainArr) {
+      let work = 0n;
+      for (let i = 1; i < chainArr.length; i++) {
+        const d = Math.min(250, Math.max(1, Number(chainArr[i].difficulty) || BASE_DIFFICULTY));
+        work += 1n << BigInt(d);
+      }
+      return work;
+    }
+
     async function deriveAesKeyForStorage() {
       const saltHex = localStorage.getItem(ENC_SALT_KEY);
       if (!saltHex || !/^[0-9a-f]{32}$/.test(saltHex)) return null;
@@ -488,14 +542,34 @@
         const dec = await decryptJsonPayload(rawBlob);
         if (dec) return JSON.parse(dec);
       } catch (_) {}
-      try {
-        return JSON.parse(rawBlob);
-      } catch (_) {
-        return null;
-      }
+      try { return JSON.parse(rawBlob); } catch (_) { return null; }
     }
 
-    async function loadLocalLedgerSnapshot() {
+    async function loadLocalPeersAndSnapshot() {
+      const peerSet = new Set(DEFAULT_PEERS);
+      try {
+        const savedPeers = JSON.parse(localStorage.getItem(PEERS_STORAGE_KEY) || "[]");
+        if (Array.isArray(savedPeers)) {
+          for (const p of savedPeers) {
+            const clean = normalizePeerUrl(p);
+            if (clean) peerSet.add(clean);
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const qPeers = String(params.get("peers") || "").split(",");
+        for (const p of qPeers) {
+          const clean = normalizePeerUrl(p);
+          if (clean) peerSet.add(clean);
+        }
+        const qNode = normalizePeerUrl(params.get("node"));
+        if (qNode) peerSet.add(qNode);
+        const savedNode = normalizePeerUrl(localStorage.getItem("bitcent_node_url"));
+        if (savedNode) peerSet.add(savedNode);
+      } catch (_) {}
+
       const genesis = await makeGenesisBlock();
       let best = null;
       const candidates = [];
@@ -519,30 +593,24 @@
         if (!chainArr || chainArr.length === 0) continue;
         const check = await verifyChainIntegrityStrict(chainArr);
         if (!check.valid) continue;
-        if (!best || chainArr.length >= best.chain.length) {
+        if (!best || estimateChainWork(chainArr) >= estimateChainWork(best.chain)) {
           best = { ...parsed, chain: chainArr };
         }
       }
 
-      try {
-        const params = new URLSearchParams(window.location.search || "");
-        const qNode = params.get("node");
-        const savedNode = localStorage.getItem("bitcent_node_url");
-        if (qNode && /^https?:\/\//i.test(qNode.trim())) {
-          explorerState.nodeUrl = qNode.trim().replace(/\/+$/, "");
-        } else if (savedNode && /^https?:\/\//i.test(savedNode.trim())) {
-          explorerState.nodeUrl = savedNode.trim().replace(/\/+$/, "");
-        } else if (best && best.nodeUrl && /^https?:\/\//i.test(String(best.nodeUrl).trim())) {
-          explorerState.nodeUrl = String(best.nodeUrl).trim().replace(/\/+$/, "");
-        }
-      } catch (_) {}
+      if (best && normalizePeerUrl(best.nodeUrl)) {
+        peerSet.add(normalizePeerUrl(best.nodeUrl));
+      }
+      explorerState.peers = Array.from(peerSet);
+      if (!explorerState.activePeerUrl) {
+        explorerState.activePeerUrl = explorerState.peers[0] || "";
+      }
 
       if (best) {
         explorerState.chain = best.chain;
         explorerState.mempool = Array.isArray(best.mempool) ? best.mempool : [];
         explorerState.powLogs = Array.isArray(best.powLogs) ? best.powLogs : [];
         explorerState.walletsVault = best.walletsVault && typeof best.walletsVault === "object" ? best.walletsVault : {};
-        explorerState.activeWalletAddress = best.wallet && best.wallet.address ? String(best.wallet.address) : "";
         explorerState.hashrate = Number(best.hashrate) || 0;
         explorerState.peakHashrate = Number(best.peakHashrate) || 0;
       } else {
@@ -553,14 +621,49 @@
       }
     }
 
-    async function fetchNodeSnapshot(baseUrl) {
-      if (!baseUrl || !/^https?:\/\//i.test(baseUrl)) return null;
+    async function probePeer(peerUrl, timeoutMs = 1800) {
+      const started = performance.now();
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 2400) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
       try {
-        let res = await fetch(`${baseUrl}/api/chain`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        const res = await fetch(`${peerUrl}/api/status`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        const latencyMs = Math.round(performance.now() - started);
+        if (!res || !res.ok) {
+          explorerState.peerHealth.set(peerUrl, { online: false, height: 0, headHash: "", latencyMs, mempoolCount: 0 });
+          return null;
+        }
+        const status = await res.json();
+        if (Array.isArray(status.peers)) {
+          for (const discovered of status.peers) {
+            const clean = normalizePeerUrl(discovered);
+            if (clean && !explorerState.peers.includes(clean)) {
+              explorerState.peers.push(clean);
+            }
+          }
+        }
+        explorerState.peerHealth.set(peerUrl, {
+          online: true,
+          height: Number(status.height || 0),
+          headHash: String(status.headHash || ""),
+          latencyMs,
+          mempoolCount: Number(status.mempoolCount || 0)
+        });
+        return status;
+      } catch (_) {
+        explorerState.peerHealth.set(peerUrl, { online: false, height: 0, headHash: "", latencyMs: 0, mempoolCount: 0 });
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function fetchChainFromPeer(peerUrl, timeoutMs = 2400) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        let res = await fetch(`${peerUrl}/api/chain?from=0`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
         if (!res || res.status === 404) {
-          res = await fetch(`${baseUrl}/chain`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+          res = await fetch(`${peerUrl}/chain`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
         }
         if (!res || !res.ok) return null;
         return await res.json();
@@ -571,28 +674,100 @@
       }
     }
 
-    async function syncWithNodeEndpoint() {
-      const baseUrl = String(explorerState.nodeUrl || "").trim().replace(/\/+$/, "");
-      const data = await fetchNodeSnapshot(baseUrl);
-      if (!data || typeof data !== "object") {
-        explorerState.nodeConnected = false;
-        return false;
-      }
-      explorerState.nodeConnected = true;
-      if (typeof data.activeMiners === "number") explorerState.activeMiners = Math.max(1, data.activeMiners);
-      if (typeof data.nextDifficulty === "number") explorerState.nextDifficulty = data.nextDifficulty;
-
-      const remoteChain = Array.isArray(data.chain) ? data.chain : (Array.isArray(data.blocks) ? data.blocks : null);
-      if (remoteChain && remoteChain.length > 0) {
-        const check = await verifyChainIntegrityStrict(remoteChain);
-        if (check.valid && remoteChain.length >= explorerState.chain.length) {
-          explorerState.chain = remoteChain;
+    async function broadcastToPeersWithFailover(path, payload) {
+      const results = [];
+      for (const peerUrl of explorerState.peers) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 2400) : null;
+        try {
+          const res = await fetch(`${peerUrl}${path}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          results.push({ peerUrl, ok: Boolean(res && res.ok) });
+        } catch (_) {
+          results.push({ peerUrl, ok: false });
+        } finally {
+          if (timer) clearTimeout(timer);
         }
       }
-      const incomingMempool = Array.isArray(data.mempool) ? data.mempool : (Array.isArray(data.pendingTransactions) ? data.pendingTransactions : []);
-      if (incomingMempool.length > 0) {
-        explorerState.mempool = incomingMempool;
+      return results;
+    }
+
+    window.BitExplorerP2P = {
+      addPeer: (u) => { const ok = addPeerUrl(u); refreshAllLedgerData(true); return ok; },
+      removePeer: (u) => removePeerUrl(u),
+      getPeers: () => [...explorerState.peers],
+      getActivePeer: () => explorerState.activePeerUrl,
+      submitTx: (tx) => broadcastToPeersWithFailover("/api/tx/submit", { tx }),
+      submitBlock: (block) => broadcastToPeersWithFailover("/api/block/submit", { block })
+    };
+
+    async function syncAcrossPeersWithFailover() {
+      const snapshotPeers = [...explorerState.peers];
+      await Promise.all(snapshotPeers.map((p) => probePeer(p)));
+
+      const healthyPeers = explorerState.peers.filter((p) => {
+        const h = explorerState.peerHealth.get(p);
+        return h && h.online;
+      });
+
+      healthyPeers.sort((a, b) => {
+        const ha = explorerState.peerHealth.get(a);
+        const hb = explorerState.peerHealth.get(b);
+        if ((hb?.height || 0) !== (ha?.height || 0)) return (hb?.height || 0) - (ha?.height || 0);
+        return (ha?.latencyMs || 9999) - (hb?.latencyMs || 9999);
+      });
+
+      if (healthyPeers.length === 0) {
+        return false;
       }
+
+      let bestChain = explorerState.chain;
+      let bestWork = estimateChainWork(bestChain);
+      let chosenPeer = healthyPeers[0];
+      const mergedMempoolMap = new Map();
+
+      for (const tx of explorerState.mempool) {
+        if (tx && tx.txId) mergedMempoolMap.set(String(tx.txId), tx);
+      }
+
+      for (const peerUrl of healthyPeers) {
+        const data = await fetchChainFromPeer(peerUrl);
+        if (!data || typeof data !== "object") continue;
+
+        if (typeof data.activeMiners === "number") {
+          explorerState.activeMiners = Math.max(explorerState.activeMiners, data.activeMiners);
+        }
+        if (typeof data.nextDifficulty === "number") {
+          explorerState.nextDifficulty = data.nextDifficulty;
+        }
+
+        const remoteChain = Array.isArray(data.chain) ? data.chain : (Array.isArray(data.blocks) ? data.blocks : null);
+        if (remoteChain && remoteChain.length > 0) {
+          const check = await verifyChainIntegrityStrict(remoteChain);
+          if (check.valid) {
+            const w = estimateChainWork(remoteChain);
+            if (w > bestWork || (w === bestWork && remoteChain.length > bestChain.length)) {
+              bestChain = remoteChain;
+              bestWork = w;
+              chosenPeer = peerUrl;
+            }
+          }
+        }
+
+        const pending = Array.isArray(data.mempool) ? data.mempool : (Array.isArray(data.pendingTransactions) ? data.pendingTransactions : []);
+        for (const tx of pending) {
+          if (tx && tx.txId) mergedMempoolMap.set(String(tx.txId), tx);
+        }
+      }
+
+      explorerState.activePeerUrl = chosenPeer;
+      explorerState.chain = bestChain;
+      explorerState.mempool = Array.from(mergedMempoolMap.values());
+      savePeersList();
       return true;
     }
 
@@ -614,21 +789,17 @@
     function buildAllActivitiesList() {
       const items = [];
 
-      // 1. Pending Mempool Transactions
       for (const tx of explorerState.mempool || []) {
         if (!tx || typeof tx !== "object") continue;
         items.push({
           kind: "mempool",
-          ts: Number(tx.timestamp || Math.floor(Date.now() / 1000)),
-          sortKey: Number(tx.timestamp || Date.now()),
           title: `MEMPOOL TX • ${formatCents(BigInt(tx.amountCents || "0"))} BIT`,
           sub: `${String(tx.from || "").slice(0, 14)}... → ${String(tx.to || "").slice(0, 14)}... • Fee ${formatCents(BigInt(tx.feeCents || "0"))} BIT`,
           hashOrId: String(tx.txId || ""),
-          badge: "PENDING"
+          accent: "text-violet-300"
         });
       }
 
-      // 2. Chain Blocks & Confirmed Transactions
       for (let i = explorerState.chain.length - 1; i >= 0; i--) {
         const b = explorerState.chain[i];
         if (!b || typeof b !== "object") continue;
@@ -640,40 +811,31 @@
           const amt = BigInt(b.tx.amountCents || "0");
           items.push({
             kind: "tx",
-            ts: Number(b.timestamp || 0),
-            sortKey: i * 100000 + 2,
             title: `TX KONFIRMASI (Blok #${b.index}) • ${formatCents(amt)} BIT`,
             sub: `${String(b.tx.from || "").slice(0, 14)}... → ${String(b.tx.to || "").slice(0, 14)}... • Gas ${formatCents(fee)} BIT`,
             hashOrId: String(b.tx.txId || b.hash || ""),
-            badge: "TX OK"
+            accent: "text-emerald-300"
           });
         }
 
         items.push({
           kind: "block",
-          ts: Number(b.timestamp || 0),
-          sortKey: i * 100000 + 1,
-          title: i === 0
-            ? `GENESIS BLOCK #0`
-            : `BLOK #${b.index} • Reward +${formatCents(rew)} BIT`,
+          title: i === 0 ? "GENESIS BLOCK #0" : `BLOK #${b.index} • Reward +${formatCents(rew)} BIT`,
           sub: `Miner: ${String(b.miner || "GENESIS").slice(0, 18)} • Diff ${b.difficulty ?? BASE_DIFFICULTY} • Nonce ${b.nonce ?? 0}`,
           hashOrId: String(b.hash || ""),
-          badge: `DIFF ${b.difficulty ?? BASE_DIFFICULTY}`
+          accent: "text-amber-300"
         });
       }
 
-      // 3. PoW & Node Activity Logs
       for (let idx = explorerState.powLogs.length - 1; idx >= 0; idx--) {
         const logLine = String(explorerState.powLogs[idx] || "");
         if (!logLine) continue;
         items.push({
           kind: "log",
-          ts: Math.floor(Date.now() / 1000),
-          sortKey: -1000 - idx,
-          title: `AKTIVITAS LEDGER / POW`,
+          title: "AKTIVITAS LEDGER / POW",
           sub: logLine,
           hashOrId: logLine,
-          badge: "LOG"
+          accent: "text-sky-300"
         });
       }
 
@@ -693,15 +855,17 @@
       const memCount = Array.isArray(explorerState.mempool) ? explorerState.mempool.length : 0;
       const totalAct = buildAllActivitiesList().length;
 
-      document.getElementById("txtNodeEndpoint").textContent = explorerState.nodeUrl || "http://127.0.0.1:3000";
+      const onlineCount = explorerState.peers.filter((p) => explorerState.peerHealth.get(p)?.online).length;
+      const totalPeers = explorerState.peers.length;
+
+      document.getElementById("txtNodeEndpoint").textContent =
+        onlineCount > 0 ? `Aktif: ${explorerState.activePeerUrl}` : "Mode Lokal / Menunggu Peer";
+
       const badge = document.getElementById("badgeLiveLink");
-      if (explorerState.nodeConnected) {
-        badge.textContent = "NODE LIVE";
-        badge.className = "mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
-      } else {
-        badge.textContent = "LEDGER LOKAL";
-        badge.className = "mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
-      }
+      badge.textContent = `${onlineCount}/${totalPeers} PEER`;
+      badge.className = onlineCount > 0
+        ? "mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+        : "mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
 
       document.getElementById("valBlockHeight").textContent = `#${height}`;
       document.getElementById("valDiffMiners").textContent = `Diff ${diff} • ${miners} Miner`;
@@ -712,10 +876,49 @@
       document.getElementById("valTotalActivities").textContent = `${totalAct} Aktivitas Ledger`;
     }
 
+    function escapeHtml(v) {
+      return String(v || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
     function renderExplorerFeed() {
       const listEl = document.getElementById("explorerFeedList");
-      const q = String(explorerState.filterQuery || document.getElementById("inpSearchFilter").value || "").trim().toLowerCase();
+      const q = String(document.getElementById("inpSearchFilter").value || "").trim().toLowerCase();
       const tab = explorerState.activeTab;
+
+      if (tab === "peers") {
+        let peerRows = explorerState.peers.map((p) => {
+          const h = explorerState.peerHealth.get(p);
+          const isOnline = Boolean(h && h.online);
+          const isPrimary = p === explorerState.activePeerUrl && isOnline;
+          return {
+            url: p,
+            title: `${isPrimary ? "★ " : ""}${p}`,
+            sub: isOnline
+              ? `ONLINE • Height #${h.height} • Mempool ${h.mempoolCount} • ${h.latencyMs}ms`
+              : "OFFLINE / TIDAK TERJANGKAU (Failover aktif)",
+            accent: isOnline ? "text-emerald-300" : "text-rose-400"
+          };
+        });
+        if (q) {
+          peerRows = peerRows.filter((r) => r.title.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q));
+        }
+        if (!peerRows.length) {
+          listEl.innerHTML = `<div class="panel-dark rounded-xl p-3 text-center mono text-[11px] text-slate-400">Belum ada peer terdaftar.</div>`;
+          return;
+        }
+        listEl.innerHTML = peerRows.map((r) => `
+          <div class="panel-dark rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+              <div class="mono text-[10px] font-extrabold ${r.accent} truncate">${escapeHtml(r.title)}</div>
+              <div class="mono text-[9px] text-slate-400 truncate">${escapeHtml(r.sub)}</div>
+            </div>
+            <button type="button" onclick="removePeerUrl('${escapeHtml(r.url)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-[9px] mono text-slate-300 shrink-0">
+              Hapus
+            </button>
+          </div>
+        `).join("");
+        return;
+      }
 
       let rows = [];
       if (tab === "blocks") {
@@ -758,8 +961,8 @@
         rows = buildAllActivitiesList().map((it) => ({
           title: it.title,
           sub: it.sub,
-          meta: it.hashOrId ? `Ref: ${it.hashOrId.slice(0, 22)}${it.hashOrId.length > 22 ? "..." : ""}` : it.badge,
-          accent: it.kind === "mempool" ? "text-violet-300" : (it.kind === "tx" ? "text-emerald-300" : "text-amber-300")
+          meta: it.hashOrId ? `Ref: ${it.hashOrId.slice(0, 22)}${it.hashOrId.length > 22 ? "..." : ""}` : "LEDGER",
+          accent: it.accent
         }));
       }
 
@@ -776,18 +979,13 @@
         return;
       }
 
-      listEl.innerHTML = rows.slice(0, 120).map((r) => {
-        const escTitle = String(r.title || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const escSub = String(r.sub || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const escMeta = String(r.meta || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        return `
-          <div class="panel-dark rounded-xl px-2.5 py-2 space-y-0.5">
-            <div class="mono text-[10.5px] font-extrabold ${r.accent} truncate">${escTitle}</div>
-            <div class="mono text-[9.5px] text-slate-200 break-all">${escSub}</div>
-            <div class="mono text-[9px] text-slate-400 truncate">${escMeta}</div>
-          </div>
-        `;
-      }).join("");
+      listEl.innerHTML = rows.slice(0, 120).map((r) => `
+        <div class="panel-dark rounded-xl px-2.5 py-2 space-y-0.5">
+          <div class="mono text-[10.5px] font-extrabold ${r.accent} truncate">${escapeHtml(r.title)}</div>
+          <div class="mono text-[9.5px] text-slate-200 break-all">${escapeHtml(r.sub)}</div>
+          <div class="mono text-[9px] text-slate-400 truncate">${escapeHtml(r.meta)}</div>
+        </div>
+      `).join("");
     }
 
     function setActiveTab(tabName) {
@@ -796,32 +994,22 @@
         all: "tabAll",
         blocks: "tabBlocks",
         tx: "tabTx",
-        mempool: "tabMempool"
+        mempool: "tabMempool",
+        peers: "tabPeers"
       };
       for (const [k, btnId] of Object.entries(tabs)) {
         const btn = document.getElementById(btnId);
         if (!btn) continue;
-        if (k === tabName) {
-          btn.className = "py-1.5 rounded-lg mono text-[10px] font-bold bg-amber-400 text-slate-950";
-        } else {
-          btn.className = "py-1.5 rounded-lg mono text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-800";
-        }
+        btn.className = k === tabName
+          ? "py-1.5 rounded-lg mono text-[9.5px] font-bold bg-amber-400 text-slate-950"
+          : "py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800";
       }
       renderExplorerFeed();
     }
 
-    async function applyCustomNodeUrl() {
-      const inp = document.getElementById("inpExplorerNodeUrl");
-      const raw = inp ? String(inp.value || "").trim().replace(/\/+$/, "") : "";
-      if (!/^https?:\/\//i.test(raw)) return;
-      explorerState.nodeUrl = raw;
-      try { localStorage.setItem("bitcent_node_url", raw); } catch (_) {}
-      await refreshAllLedgerData(true);
-    }
-
     async function refreshAllLedgerData(showStamp = false) {
-      await loadLocalLedgerSnapshot();
-      await syncWithNodeEndpoint();
+      await loadLocalPeersAndSnapshot();
+      await syncAcrossPeersWithFailover();
       const check = await verifyChainIntegrityStrict(explorerState.chain);
       const auditEl = document.getElementById("txtLedgerAudit");
       if (auditEl) {
@@ -836,7 +1024,7 @@
     }
 
     window.addEventListener("storage", (ev) => {
-      if (!ev || (ev.key !== STORAGE_KEY && ev.key !== ENC_STORAGE_KEY && ev.key !== "bitcent_node_url")) return;
+      if (!ev || (ev.key !== STORAGE_KEY && ev.key !== ENC_STORAGE_KEY && ev.key !== PEERS_STORAGE_KEY && ev.key !== "bitcent_node_url")) return;
       refreshAllLedgerData(true);
     });
 
@@ -849,8 +1037,6 @@
 
     (async function initExplorer() {
       await refreshAllLedgerData(true);
-      const inp = document.getElementById("inpExplorerNodeUrl");
-      if (inp) inp.value = explorerState.nodeUrl;
       setInterval(() => {
         refreshAllLedgerData(false);
       }, 4000);
