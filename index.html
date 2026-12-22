@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bit (BIT) Explorer & Mempool • Live Ledger</title>
+  <title>Bit (BIT) Mempool & Explorer • Open Live Ledger</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap');
@@ -46,7 +46,7 @@
     }
 
     .panel-dark {
-      background: rgba(15, 22, 36, 0.88);
+      background: rgba(15, 22, 36, 0.9);
       border: 1px solid rgba(148, 163, 184, 0.14);
     }
 
@@ -61,24 +61,45 @@
       transform: scale(0.985);
     }
 
+    .block-cube-mempool {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.45), rgba(76, 29, 149, 0.65));
+      border: 1px dashed rgba(196, 181, 253, 0.65);
+    }
+
+    .block-cube-confirmed {
+      background: linear-gradient(135deg, rgba(30, 64, 175, 0.55), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .block-cube-latest {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.6), rgba(120, 53, 15, 0.85));
+      border: 1px solid rgba(251, 191, 36, 0.75);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
+    }
+
     .custom-scroll::-webkit-scrollbar {
       width: 4px;
       height: 4px;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.25);
+      background: rgba(148, 163, 184, 0.28);
       border-radius: 9999px;
+    }
+
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
     }
   </style>
 </head>
 <body class="flex items-center justify-center p-2 sm:p-4">
 
-  <div id="explorerCard" class="app-frame relative w-full max-w-[430px] h-full max-h-[820px] rounded-[28px] flex flex-col px-3.5 py-3 sm:px-4 sm:py-3.5 overflow-hidden">
+  <div id="explorerCard" class="app-frame relative w-full max-w-[430px] h-full max-h-[840px] rounded-[28px] flex flex-col px-3 py-2.5 sm:px-4 sm:py-3 overflow-hidden">
 
-    <!-- HEADER WITH BIT LOGO & NODE STATUS -->
+    <!-- HEADER -->
     <header class="flex items-center justify-between gap-2 shrink-0 pb-2 border-b border-slate-800/80">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-[46px] h-[46px] rounded-full flex items-center justify-center shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0">
           <svg class="w-full h-full" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-label="Bit Logo">
             <defs>
               <radialGradient id="expPurpleCoin" cx="38%" cy="30%" r="72%">
@@ -104,111 +125,137 @@
 
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="text-sm font-extrabold tracking-tight text-white truncate">Bit Explorer</span>
+            <span class="text-[13px] font-extrabold tracking-tight text-white truncate">Bit Mempool</span>
             <span class="mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">BIT</span>
           </div>
-          <div id="txtNodeEndpoint" class="mono text-[10px] text-slate-400 truncate">Syncing ledger...</div>
+          <div id="txtNodeEndpoint" class="mono text-[9.5px] text-slate-400 truncate">Syncing bit-miner...</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <a id="linkOpenMiner" href="./bit-miner-btc-tx-v3-2-patched_4.html" onclick="handleOpenMinerLink(event)" class="px-2 py-1 rounded-xl bg-violet-600/25 hover:bg-violet-600/40 text-[10px] font-bold text-violet-200 border border-violet-400/35 shrink-0">
+      <div class="flex items-center gap-1 shrink-0">
+        <a id="linkOpenMiner" href="./bit-miner.html" onclick="handleOpenMinerLink(event)" class="px-2 py-1 rounded-xl bg-violet-600/25 hover:bg-violet-600/40 text-[9.5px] font-bold text-violet-200 border border-violet-400/35 shrink-0">
           Miner
         </a>
-        <span id="badgeLiveLink" class="mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-          MESH: INIT
+        <span id="badgeLiveLink" class="mono text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          INIT
         </span>
-        <button id="btnRefreshNow" type="button" onclick="refreshAllLedgerData(true)" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 border border-slate-700">
+        <button id="btnRefreshNow" type="button" onclick="refreshAllLedgerData(true)" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[9.5px] font-bold text-amber-300 border border-slate-700">
           Sync
         </button>
       </div>
     </header>
 
-    <!-- TELEMETRY SUMMARY: TINGGI BLOK, HASHRATE, SUPLAI, HALVING & MEMPOOL -->
+    <!-- TELEMETRY SUMMARY (MEMPOOL.SPACE STYLE) -->
     <section class="grid grid-cols-2 gap-1.5 mt-2 shrink-0">
       <div class="panel-dark rounded-xl px-2.5 py-1.5">
-        <div class="text-[9.5px] text-slate-400">Tinggi Blok (Height)</div>
+        <div class="text-[9px] text-slate-400">Tinggi Blok (Height)</div>
         <div id="valBlockHeight" class="mono text-xs font-extrabold text-sky-300 truncate">#0</div>
-        <div id="valDiffMiners" class="mono text-[9px] text-slate-400 truncate">Diff 18 • 1 Miner</div>
+        <div id="valDiffMiners" class="mono text-[8.5px] text-slate-400 truncate">Diff 18 • 1 Miner</div>
       </div>
 
       <div class="panel-dark rounded-xl px-2.5 py-1.5">
-        <div class="text-[9.5px] text-slate-400">Hashrate Jaringan</div>
+        <div class="text-[9px] text-slate-400">Hashrate Jaringan</div>
         <div id="valNetworkHashrate" class="mono text-xs font-extrabold text-amber-300 truncate">0 H/s</div>
-        <div id="valPeakHashrate" class="mono text-[9px] text-slate-400 truncate">Peak: 0 H/s</div>
+        <div id="valPeakHashrate" class="mono text-[8.5px] text-slate-400 truncate">Peak: 0 H/s</div>
       </div>
 
       <div class="panel-dark rounded-xl px-2.5 py-1.5">
-        <div class="text-[9.5px] text-slate-400">Koin BIT Ditambang</div>
+        <div class="text-[9px] text-slate-400">Suplai BIT Ditambang</div>
         <div id="valMintedSupply" class="mono text-xs font-extrabold text-emerald-300 truncate">0.00000000 BIT</div>
-        <div id="valSupplyProgress" class="mono text-[9px] text-slate-400 truncate">0.0000% • Next +10 BIT</div>
+        <div id="valSupplyProgress" class="mono text-[8.5px] text-slate-400 truncate">0.0000% • Next +10 BIT</div>
       </div>
 
       <div class="panel-dark rounded-xl px-2.5 py-1.5">
-        <div class="text-[9.5px] text-slate-400">Halving & Mempool</div>
-        <div id="valMempoolCount" class="mono text-xs font-extrabold text-violet-300 truncate">0 Pending Tx • 0 Act</div>
-        <div id="valHalvingCountdown" class="mono text-[9px] text-amber-300 truncate">Halving #0 • Sisa 2100 blk</div>
+        <div class="text-[9px] text-slate-400">Halving & Mempool</div>
+        <div id="valMempoolCount" class="mono text-xs font-extrabold text-violet-300 truncate">0 Pending • 0 Act</div>
+        <div id="valHalvingCountdown" class="mono text-[8.5px] text-amber-300 truncate">Halving #0 • Sisa 2100 blk</div>
       </div>
     </section>
 
-    <!-- LINKED LEDGER BAR: AUTO GAS, VOLUME TX & ADDRESS INSPECTOR -->
-    <section class="mt-1.5 shrink-0 panel-dark rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <div id="txtLinkedSummary" class="mono text-[9.5px] font-bold text-slate-200 truncate">
-          Tx: 0 (0.00000000 BIT) • Gas: 0.00000001 • Holder: 0
-        </div>
-        <div id="txtAddressBalanceBox" class="mono text-[9px] text-emerald-300 truncate">
-          Wallet: not-connected • 0 alamat aktif di ledger
-        </div>
+    <!-- HALVING PROGRESS BAR -->
+    <div class="mt-1.5 shrink-0 panel-dark rounded-lg px-2 py-1">
+      <div class="flex items-center justify-between mono text-[8.5px] text-slate-300 mb-0.5">
+        <span id="txtHalvingLabel">Epoch #0 • Progress Halving</span>
+        <span id="txtHalvingPct" class="text-amber-300 font-bold">0.0%</span>
       </div>
-      <button id="btnInspectAddress" type="button" onclick="toggleAddressLeaderboard()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 mono text-[9px] font-bold text-sky-300 shrink-0">
-        Saldo
-      </button>
+      <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+        <div id="barHalvingProgress" class="h-full bg-gradient-to-r from-violet-500 via-sky-400 to-amber-400 transition-all duration-300" style="width: 1%;"></div>
+      </div>
+    </div>
+
+    <!-- VISUAL BLOCK TIMELINE STRIP (LIKE MEMPOOL.SPACE) -->
+    <section class="mt-1.5 shrink-0">
+      <div class="flex items-center justify-between mb-1 px-0.5">
+        <span class="mono text-[9px] font-bold text-slate-300">Rantai Blok Live (Klik Blok untuk Rincian)</span>
+        <span id="txtGasFeeLive" class="mono text-[8.5px] text-emerald-300">Gas: 0.00000001 BIT</span>
+      </div>
+      <div id="visualBlocksStrip" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1">
+        <!-- Populated dynamically -->
+      </div>
     </section>
 
-    <!-- NODE URL & FILTER BAR -->
-    <section class="mt-2 shrink-0 space-y-1.5">
+    <!-- SEARCH BAR (TXID / BLOCK HEIGHT / HASH / ADDRESS) -->
+    <section class="mt-1 shrink-0 space-y-1.5">
       <div class="flex items-center gap-1.5">
-        <input id="inpExplorerNodeUrl" type="url" placeholder="https://node.bitchain-bs.workers.dev" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-2.5 py-1.5 mono text-[10px] text-sky-200" />
-        <button id="btnApplyNode" type="button" onclick="applyCustomNodeUrl()" class="amber-cta px-3 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0">
-          Set Node
-        </button>
-      </div>
-      <div id="peerNodeChips" class="flex items-center gap-1 overflow-x-auto custom-scroll pb-0.5"></div>
-
-      <div class="grid grid-cols-5 gap-1">
-        <button id="tabAll" type="button" onclick="setActiveTab('all')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-amber-400 text-slate-950">
-          Semua
-        </button>
-        <button id="tabBlocks" type="button" onclick="setActiveTab('blocks')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
-          Blok
-        </button>
-        <button id="tabTx" type="button" onclick="setActiveTab('tx')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
-          Tx
-        </button>
-        <button id="tabMempool" type="button" onclick="setActiveTab('mempool')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
-          Pool
-        </button>
-        <button id="tabBalances" type="button" onclick="setActiveTab('balances')" class="py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800">
-          Saldo
+        <input id="inpSearchFilter" type="text" oninput="onSearchInput()" onkeydown="if(event.key==='Enter') executeDirectSearch()" placeholder="Cari tinggi blok (#), hash, txId, atau alamat bs:/bit..." class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-2.5 py-1.5 mono text-[10px] text-slate-100" />
+        <button type="button" onclick="executeDirectSearch()" class="amber-cta px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0">
+          Cek
         </button>
       </div>
 
-      <input id="inpSearchFilter" type="text" oninput="renderExplorerFeed()" placeholder="Filter alamat bit.../bs:..., hash blok, txId, atau tipe aktivitas..." class="w-full rounded-xl bg-slate-950/80 border border-slate-800 focus:border-violet-400 focus:outline-none px-2.5 py-1.5 mono text-[10px] text-slate-200" />
+      <!-- NODE CHIPS & CUSTOM NODE -->
+      <div class="flex items-center gap-1.5">
+        <div id="peerNodeChips" class="flex items-center gap-1 overflow-x-auto custom-scroll shrink-0"></div>
+        <input id="inpExplorerNodeUrl" type="url" placeholder="https://node.bitchain-bs.workers.dev" class="flex-1 min-w-0 rounded-lg bg-slate-950/80 border border-slate-800 focus:border-violet-400 focus:outline-none px-2 py-1 mono text-[9px] text-sky-200" />
+        <button id="btnApplyNode" type="button" onclick="applyCustomNodeUrl()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 mono text-[9px] font-bold text-amber-300 shrink-0">
+          Set
+        </button>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <div class="grid grid-cols-6 gap-1">
+        <button id="tabAll" type="button" onclick="setActiveTab('all')" class="py-1.5 rounded-lg mono text-[9px] font-bold bg-amber-400 text-slate-950">Semua</button>
+        <button id="tabBlocks" type="button" onclick="setActiveTab('blocks')" class="py-1.5 rounded-lg mono text-[9px] font-bold bg-slate-900 text-slate-300 border border-slate-800">Blok</button>
+        <button id="tabTx" type="button" onclick="setActiveTab('tx')" class="py-1.5 rounded-lg mono text-[9px] font-bold bg-slate-900 text-slate-300 border border-slate-800">Tx</button>
+        <button id="tabMempool" type="button" onclick="setActiveTab('mempool')" class="py-1.5 rounded-lg mono text-[9px] font-bold bg-slate-900 text-slate-300 border border-slate-800">Pool</button>
+        <button id="tabBalances" type="button" onclick="setActiveTab('balances')" class="py-1.5 rounded-lg mono text-[9px] font-bold bg-slate-900 text-slate-300 border border-slate-800">Alamat</button>
+        <button id="tabHistory" type="button" onclick="setActiveTab('history')" class="py-1.5 rounded-lg mono text-[9px] font-bold bg-slate-900 text-slate-300 border border-slate-800">Riwayat</button>
+      </div>
     </section>
 
-    <!-- LIVE LEDGER / BLOCKS / TX / MEMPOOL / BALANCES FEED -->
-    <main id="explorerFeedList" class="flex-1 min-h-0 mt-2 overflow-y-auto custom-scroll space-y-1.5 pr-0.5">
+    <!-- MAIN FEED -->
+    <main id="explorerFeedList" class="flex-1 min-h-0 mt-1.5 overflow-y-auto custom-scroll space-y-1.5 pr-0.5">
       <div class="panel-dark rounded-xl p-3 text-center mono text-[11px] text-slate-400">
-        Memuat buku besar Bit (BIT)...
+        Memuat buku besar terbuka Bit (BIT)...
       </div>
     </main>
 
     <!-- FOOTER STATUS -->
-    <footer class="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[9.5px] mono text-slate-400 shrink-0">
-      <span id="txtLastSync" class="truncate">Auto-sync: aktif</span>
+    <footer class="mt-1.5 pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[9px] mono text-slate-400 shrink-0">
+      <span id="txtLastSync" class="truncate">Auto-link bit-miner: aktif</span>
       <span id="txtLedgerAudit" class="text-emerald-300 shrink-0">Ledger: OK</span>
     </footer>
+
+    <!-- INSPECTOR MODAL (BLOCK / TX / ADDRESS DETAILS - OPEN PUBLIC LEDGER) -->
+    <div id="detailModal" class="hidden absolute inset-0 z-50 modal-backdrop flex flex-col justify-end p-2.5">
+      <div class="app-frame rounded-2xl max-h-[88%] flex flex-col overflow-hidden border border-violet-400/35">
+        <div class="flex items-center justify-between px-3 py-2.5 border-b border-slate-800 bg-slate-900/70 shrink-0">
+          <div class="min-w-0">
+            <div id="modalBadge" class="mono text-[8.5px] font-bold text-amber-300 uppercase tracking-wider">DETAIL LEDGER</div>
+            <h2 id="modalTitle" class="mono text-xs font-extrabold text-white truncate">Inspector</h2>
+          </div>
+          <button type="button" onclick="closeDetailModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 mono text-xs font-bold flex items-center justify-center shrink-0">✕</button>
+        </div>
+        <div id="modalBody" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 space-y-2 text-[10px]">
+          <!-- Dynamic content -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastBox" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-emerald-500 text-slate-950 mono text-[10px] font-extrabold shadow-lg pointer-events-none">
+      Disalin!
+    </div>
   </div>
 
   <script>
@@ -228,25 +275,37 @@
       "https://node4.bitchain-bs.workers.dev",
       "https://node5.bitchain-bs.workers.dev"
     ]);
-    const GLOBAL_P2P_TOPIC = "bitchain/bs/p2p/v4/mesh";
+
+    // Auto-discover multiple P2P topics & storage keys so explorer stays connected across bit-miner updates
+    const GLOBAL_P2P_TOPICS = Object.freeze([
+      "bitchain/bs/p2p/v4/mesh",
+      "bitchain/bs/p2p/v5/mesh",
+      "bitchain/bs/p2p/v3/mesh"
+    ]);
     const GLOBAL_WSS_BROKERS = Object.freeze([
       "wss://broker.emqx.io:8084/mqtt",
       "wss://broker.hivemq.com:8884/mqtt",
       "wss://test.mosquitto.org:8081/mqtt"
     ]);
 
-    const STORAGE_KEY = "bit_p2p_node_v4_state";
-    const ENC_STORAGE_KEY = "bit_p2p_node_v4_enc";
-    const ENC_SALT_KEY = "bit_p2p_node_v4_salt";
-    const IDB_DB_NAME = "BitDecentralizedNodeIDB_V4";
-    const IDB_STORE_NAME = "full_node_store";
-    const IDB_RECORD_KEY = "chain_snapshot_v4";
-    const BROADCAST_CHANNEL_NAME = "bit_p2p_mesh_v4";
-    const LEGACY_STORAGE_KEYS = [
+    const STORAGE_KEYS_PRIORITY = [
+      "bit_p2p_node_v5_state",
+      "bit_p2p_node_v4_state",
+      "bit_p2p_node_v4_enc",
       "bit_p2p_node_v3_state",
       "bit_p2p_node_v2_state",
       "bitcent_210k_v2_state",
       "bitcent_210k_state"
+    ];
+    const ENC_SALT_KEY = "bit_p2p_node_v4_salt";
+    const IDB_DB_CANDIDATES = [
+      { db: "BitDecentralizedNodeIDB_V5", store: "full_node_store", key: "chain_snapshot_v5" },
+      { db: "BitDecentralizedNodeIDB_V4", store: "full_node_store", key: "chain_snapshot_v4" }
+    ];
+    const BROADCAST_CHANNELS = [
+      "bit_p2p_mesh_v5",
+      "bit_p2p_mesh_v4",
+      "bit_p2p_mesh_v3"
     ];
 
     const encoder = new TextEncoder();
@@ -273,6 +332,8 @@
       filterQuery: "",
       peerHeartbeats: {},
       ledgerBalances: new Map(),
+      addressStats: new Map(),
+      txIndexMap: new Map(),
       confirmedTxCount: 0,
       confirmedVolumeUnits: 0n,
       totalFeesUnits: 0n,
@@ -282,13 +343,13 @@
     };
 
     const seenMeshPackets = new Set();
-    let syncChannel = null;
-    try {
-      if (typeof BroadcastChannel !== "undefined") {
-        syncChannel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
-      }
-    } catch (_) {
-      syncChannel = null;
+    const syncChannels = [];
+    for (const chName of BROADCAST_CHANNELS) {
+      try {
+        if (typeof BroadcastChannel !== "undefined") {
+          syncChannels.push(new BroadcastChannel(chName));
+        }
+      } catch (_) {}
     }
 
     let meshWs = null;
@@ -296,6 +357,71 @@
     let meshReconnectTimer = null;
     let nodeSyncInFlight = false;
     let renderRafPending = false;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 1500);
+    }
+
+    function copyText(text, label = "Disalin!") {
+      const val = String(text || "");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => showToast(label)).catch(() => fallbackCopy(val, label));
+      } else {
+        fallbackCopy(val, label);
+      }
+    }
+
+    function fallbackCopy(val, label) {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(label); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function shortAddr(addr, len = 10) {
+      const s = String(addr || "");
+      if (s.length <= len * 2) return s;
+      return `${s.slice(0, len)}...${s.slice(-6)}`;
+    }
+
+    function timeAgo(tsSec) {
+      const now = Math.floor(Date.now() / 1000);
+      const t = Number(tsSec || 0);
+      if (!t) return "-";
+      const diff = Math.max(0, now - t);
+      if (diff < 60) return `${diff} dtk lalu`;
+      if (diff < 3600) return `${Math.floor(diff / 60)} mnt lalu`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} jam lalu`;
+      return `${Math.floor(diff / 86400)} hr lalu`;
+    }
+
+    function formatDateTime(tsSec) {
+      const t = Number(tsSec || 0);
+      if (!t) return "-";
+      try {
+        return new Date(t * 1000).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "medium" });
+      } catch (_) {
+        return new Date(t * 1000).toISOString();
+      }
+    }
 
     function scheduleFastRender() {
       if (renderRafPending) return;
@@ -303,13 +429,13 @@
       requestAnimationFrame(() => {
         renderRafPending = false;
         renderSummaryHeader();
+        renderVisualBlocksStrip();
         renderExplorerFeed();
       });
     }
 
     function handleOpenMinerLink(ev) {
-      const link = document.getElementById("linkOpenMiner");
-      const targetHref = link ? link.getAttribute("href") : "./bit-miner-btc-tx-v3-2-patched_4.html";
+      const targetHref = "./bit-miner.html";
       if (window.location.protocol === "file:" && ev) {
         ev.preventDefault();
         window.location.href = targetHref;
@@ -367,7 +493,9 @@
       try {
         const payload = encoder.encode(JSON.stringify(packet));
         if (payload.length > 250000) return;
-        meshWs.send(mqttPkt(0x30, mqttConcat(mqttEncStr(GLOBAL_P2P_TOPIC), payload)));
+        for (const topic of GLOBAL_P2P_TOPICS) {
+          meshWs.send(mqttPkt(0x30, mqttConcat(mqttEncStr(topic), payload)));
+        }
       } catch (_) {}
     }
 
@@ -379,26 +507,22 @@
         ts: Math.floor(Date.now() / 1000),
         payload
       };
-      if (syncChannel) {
-        try { syncChannel.postMessage(pkt); } catch (_) {}
+      for (const ch of syncChannels) {
+        try { ch.postMessage(pkt); } catch (_) {}
       }
       publishMeshPacket(pkt);
     }
 
     function toHex(uint8Arr) {
       let out = "";
-      for (let i = 0; i < uint8Arr.length; i++) {
-        out += uint8Arr[i].toString(16).padStart(2, "0");
-      }
+      for (let i = 0; i < uint8Arr.length; i++) out += uint8Arr[i].toString(16).padStart(2, "0");
       return out;
     }
 
     function fromHex(hexStr) {
       const clean = String(hexStr || "").trim().toLowerCase().replace(/^0x/, "");
       const out = new Uint8Array(clean.length / 2);
-      for (let i = 0; i < out.length; i++) {
-        out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-      }
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
       return out;
     }
 
@@ -472,9 +596,7 @@
         feesUnits: String(blk.feesUnits ?? "0"),
         tx: blk.tx || null
       };
-      if (Array.isArray(blk.txs) && blk.txs.length > 0) {
-        header.txs = blk.txs;
-      }
+      if (Array.isArray(blk.txs) && blk.txs.length > 0) header.txs = blk.txs;
       return JSON.stringify(header);
     }
 
@@ -540,12 +662,32 @@
       return [];
     }
 
+    function ensureAddressStat(statsMap, addr) {
+      const key = String(addr || "").trim().toLowerCase();
+      if (!statsMap.has(key)) {
+        statsMap.set(key, {
+          address: key,
+          balance: 0n,
+          totalReceived: 0n,
+          totalSent: 0n,
+          totalFeesPaid: 0n,
+          totalMinedReward: 0n,
+          minedBlocks: [],
+          txHistory: []
+        });
+      }
+      return statsMap.get(key);
+    }
+
     function auditChainBalancesAndReplay(chainArr) {
       const balances = new Map();
+      const statsMap = new Map();
+      const txIndexMap = new Map();
       let mintedTotal = 0n;
       let txCount = 0;
       let txVolume = 0n;
       let feesTotal = 0n;
+
       const addBal = (addr, delta) => {
         if (!addr) return;
         const key = String(addr).trim().toLowerCase();
@@ -554,16 +696,18 @@
 
       for (let i = 1; i < chainArr.length; i++) {
         const b = chainArr[i];
-        if (!b || typeof b !== "object") return { ok: false, badIndex: i, reason: "malformed_block", balances, mintedTotal, txCount, txVolume, feesTotal };
+        if (!b || typeof b !== "object") return { ok: false, badIndex: i, reason: "malformed_block", balances, statsMap, txIndexMap, mintedTotal, txCount, txVolume, feesTotal };
         const rew = getBlockRewardUnits(b);
         const fee = getBlockFeesUnits(b);
         const expectedRew = calculateBlockRewardUnits(i, mintedTotal);
-        if (rew < 0n || rew > expectedRew) return { ok: false, badIndex: i, reason: "invalid_block_reward", balances, mintedTotal, txCount, txVolume, feesTotal };
+        if (rew < 0n || rew > expectedRew) return { ok: false, badIndex: i, reason: "invalid_block_reward", balances, statsMap, txIndexMap, mintedTotal, txCount, txVolume, feesTotal };
         mintedTotal += rew;
-        if (mintedTotal > MAX_SUPPLY_UNITS) return { ok: false, badIndex: i, reason: "supply_cap_exceeded", balances, mintedTotal, txCount, txVolume, feesTotal };
+        if (mintedTotal > MAX_SUPPLY_UNITS) return { ok: false, badIndex: i, reason: "supply_cap_exceeded", balances, statsMap, txIndexMap, mintedTotal, txCount, txVolume, feesTotal };
 
         const miner = String(b.miner || "").trim().toLowerCase();
         const blockTxs = getBlockTxList(b);
+        const confs = chainArr.length - i;
+
         if (blockTxs.length > 0) {
           let sumTxFees = 0n;
           for (const oneTx of blockTxs) {
@@ -572,25 +716,64 @@
             const amt = getTxAmountUnits(oneTx);
             const txFee = getTxFeeUnits(oneTx);
             if (!txFrom || !txTo || txFrom === txTo || amt < 1n || txFee < MIN_FEE_UNITS || txFee > MAX_FEE_UNITS) {
-              return { ok: false, badIndex: i, reason: "invalid_tx_fields", balances, mintedTotal, txCount, txVolume, feesTotal };
+              return { ok: false, badIndex: i, reason: "invalid_tx_fields", balances, statsMap, txIndexMap, mintedTotal, txCount, txVolume, feesTotal };
             }
             const senderCurr = balances.get(txFrom) || 0n;
-            if (senderCurr < amt + txFee) return { ok: false, badIndex: i, reason: "overspend_at_block_" + i, balances, mintedTotal, txCount, txVolume, feesTotal };
+            if (senderCurr < amt + txFee) return { ok: false, badIndex: i, reason: "overspend_at_block_" + i, balances, statsMap, txIndexMap, mintedTotal, txCount, txVolume, feesTotal };
             balances.set(txFrom, senderCurr - (amt + txFee));
             addBal(txTo, amt);
             sumTxFees += txFee;
             txCount += 1;
             txVolume += amt;
+
+            const txMeta = {
+              ...oneTx,
+              from: txFrom,
+              to: txTo,
+              amountUnits: String(amt),
+              feeUnits: String(txFee),
+              status: "confirmed",
+              blockIndex: b.index,
+              blockHash: b.hash,
+              blockTimestamp: b.timestamp,
+              confirmations: confs
+            };
+            if (oneTx.txId) txIndexMap.set(String(oneTx.txId), txMeta);
+
+            const stFrom = ensureAddressStat(statsMap, txFrom);
+            stFrom.totalSent += amt;
+            stFrom.totalFeesPaid += txFee;
+            stFrom.txHistory.push({ ...txMeta, direction: "OUT" });
+
+            const stTo = ensureAddressStat(statsMap, txTo);
+            stTo.totalReceived += amt;
+            stTo.txHistory.push({ ...txMeta, direction: "IN" });
           }
-          if (fee !== sumTxFees) return { ok: false, badIndex: i, reason: "fee_mismatch", balances, mintedTotal, txCount, txVolume, feesTotal };
-          if (miner && miner !== "genesis") addBal(miner, rew + sumTxFees);
+          if (fee !== sumTxFees) return { ok: false, badIndex: i, reason: "fee_mismatch", balances, statsMap, txIndexMap, mintedTotal, txCount, txVolume, feesTotal };
+          if (miner && miner !== "genesis") {
+            addBal(miner, rew + sumTxFees);
+            const stM = ensureAddressStat(statsMap, miner);
+            stM.totalMinedReward += rew + sumTxFees;
+            stM.minedBlocks.push({ index: b.index, reward: rew + sumTxFees, ts: b.timestamp, hash: b.hash, txCount: blockTxs.length });
+          }
           feesTotal += sumTxFees;
         } else {
-          if (fee !== 0n) return { ok: false, badIndex: i, reason: "unexpected_fee_without_tx", balances, mintedTotal, txCount, txVolume, feesTotal };
-          if (miner && miner !== "genesis") addBal(miner, rew);
+          if (fee !== 0n) return { ok: false, badIndex: i, reason: "unexpected_fee_without_tx", balances, statsMap, txIndexMap, mintedTotal, txCount, txVolume, feesTotal };
+          if (miner && miner !== "genesis") {
+            addBal(miner, rew);
+            const stM = ensureAddressStat(statsMap, miner);
+            stM.totalMinedReward += rew;
+            stM.minedBlocks.push({ index: b.index, reward: rew, ts: b.timestamp, hash: b.hash, txCount: 0 });
+          }
         }
       }
-      return { ok: true, badIndex: -1, reason: "ok", balances, mintedTotal, txCount, txVolume, feesTotal };
+
+      for (const [addr, bal] of balances.entries()) {
+        const st = ensureAddressStat(statsMap, addr);
+        st.balance = bal;
+      }
+
+      return { ok: true, badIndex: -1, reason: "ok", balances, statsMap, txIndexMap, mintedTotal, txCount, txVolume, feesTotal };
     }
 
     async function verifyChainIntegrityStrict(chainArr) {
@@ -652,19 +835,20 @@
       return decoder.decode(plainBuf);
     }
 
-    function readFromIndexedDb() {
+    function readFromIndexedDb(cfg) {
       return new Promise((resolve) => {
         if (typeof indexedDB === "undefined") { resolve(null); return; }
         try {
-          const req = indexedDB.open(IDB_DB_NAME, 1);
+          const req = indexedDB.open(cfg.db, 1);
           req.onupgradeneeded = (ev) => {
             const db = ev.target.result;
-            if (!db.objectStoreNames.contains(IDB_STORE_NAME)) db.createObjectStore(IDB_STORE_NAME);
+            if (!db.objectStoreNames.contains(cfg.store)) db.createObjectStore(cfg.store);
           };
           req.onsuccess = () => {
             const db = req.result;
-            const tx = db.transaction(IDB_STORE_NAME, "readonly");
-            const getReq = tx.objectStore(IDB_STORE_NAME).get(IDB_RECORD_KEY);
+            if (!db.objectStoreNames.contains(cfg.store)) { db.close(); resolve(null); return; }
+            const tx = db.transaction(cfg.store, "readonly");
+            const getReq = tx.objectStore(cfg.store).get(cfg.key);
             getReq.onsuccess = () => { db.close(); resolve(typeof getReq.result === "string" ? getReq.result : null); };
             getReq.onerror = () => { db.close(); resolve(null); };
           };
@@ -742,24 +926,17 @@
       let best = null;
       const candidates = [];
 
-      // Fast synchronous localStorage read first
-      try {
-        const val = localStorage.getItem(STORAGE_KEY);
-        if (val) candidates.push(val);
-      } catch (_) {}
-      try {
-        const enc = localStorage.getItem(ENC_STORAGE_KEY);
-        if (enc) candidates.push(enc);
-      } catch (_) {}
-      for (const k of LEGACY_STORAGE_KEYS) {
+      for (const k of STORAGE_KEYS_PRIORITY) {
         try {
           const val = localStorage.getItem(k);
           if (val) candidates.push(val);
         } catch (_) {}
       }
 
-      const idbRaw = await readFromIndexedDb();
-      if (idbRaw) candidates.unshift(idbRaw);
+      for (const cfg of IDB_DB_CANDIDATES) {
+        const idbRaw = await readFromIndexedDb(cfg);
+        if (idbRaw) candidates.unshift(idbRaw);
+      }
 
       for (const raw of candidates) {
         const parsed = await parseStoredSnapshot(raw);
@@ -790,27 +967,16 @@
       } catch (_) {}
 
       if (best) {
-        explorerState.chain = best.chain;
-        explorerState.mempool = Array.isArray(best.mempool) ? best.mempool : [];
-        explorerState.powLogs = Array.isArray(best.powLogs) ? best.powLogs : [];
-        explorerState.walletsVault = best.walletsVault && typeof best.walletsVault === "object" ? best.walletsVault : {};
-        explorerState.activeWalletAddress = best.wallet && best.wallet.address ? String(best.wallet.address) : "";
-        explorerState.hashrate = Number(best.hashrate) || 0;
-        explorerState.peakHashrate = Number(best.peakHashrate) || 0;
-        explorerState.uptimeSeconds = Number(best.uptimeSeconds) || 0;
-        explorerState.sourceLabel = "LOCAL";
+        applySnapshotObject(best, "LOCAL");
       } else if (!explorerState.chain.length) {
         explorerState.chain = [genesis];
-        explorerState.mempool = [];
-        explorerState.powLogs = [];
-        explorerState.walletsVault = {};
       }
     }
 
     async function fetchNodeSnapshot(baseUrl) {
       if (!baseUrl || !/^https?:\/\//i.test(baseUrl)) return null;
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 1400) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 1600) : null;
       try {
         let res = await fetch(`${baseUrl}/api/chain`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
         if (!res || res.status === 404) {
@@ -840,12 +1006,8 @@
           const data = await fetchNodeSnapshot(baseUrl);
           if (!data || typeof data !== "object") continue;
           anyConnected = true;
-          if (typeof data.activeMiners === "number") {
-            explorerState.activeMiners = Math.max(explorerState.activeMiners, data.activeMiners);
-          }
-          if (typeof data.nextDifficulty === "number") {
-            explorerState.nextDifficulty = Math.max(explorerState.nextDifficulty, data.nextDifficulty);
-          }
+          if (typeof data.activeMiners === "number") explorerState.activeMiners = Math.max(explorerState.activeMiners, data.activeMiners);
+          if (typeof data.nextDifficulty === "number") explorerState.nextDifficulty = Math.max(explorerState.nextDifficulty, data.nextDifficulty);
 
           const remoteChain = Array.isArray(data.chain) ? data.chain : (Array.isArray(data.blocks) ? data.blocks : null);
           if (remoteChain && remoteChain.length > 0) {
@@ -858,12 +1020,8 @@
           const incomingMempool = Array.isArray(data.mempool) ? data.mempool : (Array.isArray(data.pendingTransactions) ? data.pendingTransactions : []);
           if (incomingMempool.length > 0) {
             const mapById = new Map();
-            for (const tx of explorerState.mempool) {
-              if (tx && tx.txId) mapById.set(String(tx.txId), tx);
-            }
-            for (const tx of incomingMempool) {
-              if (tx && tx.txId) mapById.set(String(tx.txId), tx);
-            }
+            for (const tx of explorerState.mempool) if (tx && tx.txId) mapById.set(String(tx.txId), tx);
+            for (const tx of incomingMempool) if (tx && tx.txId) mapById.set(String(tx.txId), tx);
             explorerState.mempool = Array.from(mapById.values());
           }
           break;
@@ -879,15 +1037,11 @@
       const nowSec = Math.floor(Date.now() / 1000);
       const activeSet = new Set();
       for (const [addr, info] of Object.entries(explorerState.peerHeartbeats)) {
-        if (info && info.active && (nowSec - Number(info.ts || 0)) <= 25) {
-          activeSet.add(addr);
-        }
+        if (info && info.active && (nowSec - Number(info.ts || 0)) <= 25) activeSet.add(addr);
       }
       if (explorerState.walletsVault && typeof explorerState.walletsVault === "object") {
         for (const [k, v] of Object.entries(explorerState.walletsVault)) {
-          if (v && (v.isAutoMining || v.isBusyMining)) {
-            activeSet.add(String(v.address || k).toLowerCase());
-          }
+          if (v && (v.isAutoMining || v.isBusyMining)) activeSet.add(String(v.address || k).toLowerCase());
         }
       }
       return Math.max(1, activeSet.size, Number(explorerState.activeMiners || 1));
@@ -916,83 +1070,6 @@
       return { hashrate: sum, peakHashrate: peak };
     }
 
-    function buildAllActivitiesList() {
-      const items = [];
-
-      for (const tx of explorerState.mempool || []) {
-        if (!tx || typeof tx !== "object") continue;
-        items.push({
-          kind: "mempool",
-          ts: Number(tx.timestamp || Math.floor(Date.now() / 1000)),
-          title: `MEMPOOL TX • ${formatUnits(getTxAmountUnits(tx))} BIT`,
-          sub: `${String(tx.from || "").slice(0, 14)}... → ${String(tx.to || "").slice(0, 14)}... • Fee ${formatUnits(getTxFeeUnits(tx))} BIT`,
-          hashOrId: String(tx.txId || ""),
-          badge: "PENDING"
-        });
-      }
-
-      for (let i = explorerState.chain.length - 1; i >= 0; i--) {
-        const b = explorerState.chain[i];
-        if (!b || typeof b !== "object") continue;
-        const rew = getBlockRewardUnits(b);
-        const fee = getBlockFeesUnits(b);
-        const blockTxs = getBlockTxList(b);
-
-        for (const oneTx of blockTxs) {
-          const amt = getTxAmountUnits(oneTx);
-          const txFee = getTxFeeUnits(oneTx);
-          items.push({
-            kind: "tx",
-            ts: Number(b.timestamp || 0),
-            title: `TX KONFIRMASI (Blok #${b.index}) • ${formatUnits(amt)} BIT`,
-            sub: `${String(oneTx.from || "").slice(0, 14)}... → ${String(oneTx.to || "").slice(0, 14)}... • Gas ${formatUnits(txFee)} BIT`,
-            hashOrId: String(oneTx.txId || b.hash || ""),
-            badge: "TX OK"
-          });
-        }
-
-        items.push({
-          kind: "block",
-          ts: Number(b.timestamp || 0),
-          title: i === 0
-            ? `GENESIS BLOCK #0`
-            : `BLOK #${b.index} • Reward +${formatUnits(rew)} BIT`,
-          sub: `Miner: ${String(b.miner || "GENESIS").slice(0, 18)} • Diff ${b.difficulty ?? BASE_DIFFICULTY} • Nonce ${b.nonce ?? 0}`,
-          hashOrId: String(b.hash || ""),
-          badge: `DIFF ${b.difficulty ?? BASE_DIFFICULTY}`
-        });
-      }
-
-      for (let idx = explorerState.powLogs.length - 1; idx >= 0; idx--) {
-        const logLine = String(explorerState.powLogs[idx] || "");
-        if (!logLine) continue;
-        items.push({
-          kind: "log",
-          ts: Math.floor(Date.now() / 1000),
-          title: `AKTIVITAS LEDGER / POW`,
-          sub: logLine,
-          hashOrId: logLine,
-          badge: "LOG"
-        });
-      }
-
-      return items;
-    }
-
-    function renderPeerNodeChips() {
-      const wrap = document.getElementById("peerNodeChips");
-      if (!wrap) return;
-      wrap.innerHTML = PERMANENT_NODES.map((url, idx) => {
-        const active = explorerState.nodeUrl === url;
-        const label = `N${idx + 1}`;
-        return `<button type="button" onclick="selectPermanentNode(${idx})" class="mono text-[9px] font-bold px-2 py-0.5 rounded-md shrink-0 ${
-          active
-            ? "bg-violet-500/30 text-violet-200 border border-violet-400/50"
-            : "bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200"
-        }">${label}</button>`;
-      }).join("");
-    }
-
     function computeAutoGasFeeUnits(height, diff, miners) {
       const nextH = height + 1;
       const halvingSteps = Math.floor(nextH / Number(HALVING_INTERVAL));
@@ -1000,13 +1077,59 @@
       return BigInt(Math.min(Number(MAX_FEE_UNITS), Math.max(Number(MIN_FEE_UNITS), rawFee)));
     }
 
-    function toggleAddressLeaderboard() {
-      setActiveTab(explorerState.activeTab === "balances" ? "all" : "balances");
+    function renderPeerNodeChips() {
+      const wrap = document.getElementById("peerNodeChips");
+      if (!wrap) return;
+      wrap.innerHTML = PERMANENT_NODES.map((url, idx) => {
+        const active = explorerState.nodeUrl === url;
+        return `<button type="button" onclick="selectPermanentNode(${idx})" class="mono text-[8.5px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
+          active
+            ? "bg-violet-500/30 text-violet-200 border border-violet-400/50"
+            : "bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200"
+        }">N${idx + 1}</button>`;
+      }).join("");
+    }
+
+    function renderVisualBlocksStrip() {
+      const wrap = document.getElementById("visualBlocksStrip");
+      if (!wrap) return;
+      const blocksHtml = [];
+
+      // Pending Mempool Block Cube
+      const memCount = (explorerState.mempool || []).length;
+      blocksHtml.push(`
+        <button type="button" onclick="setActiveTab('mempool')" class="block-cube-mempool rounded-xl px-2.5 py-1.5 min-w-[78px] shrink-0 text-left transition active:scale-95">
+          <div class="mono text-[8.5px] font-bold text-violet-200">MEMPOOL</div>
+          <div class="mono text-[11px] font-extrabold text-white">${memCount} Tx</div>
+          <div class="mono text-[8px] text-violet-300/90">Pending</div>
+        </button>
+      `);
+
+      const latestIdx = explorerState.chain.length - 1;
+      const start = Math.max(0, latestIdx - 11);
+      for (let i = latestIdx; i >= start; i--) {
+        const b = explorerState.chain[i];
+        if (!b) continue;
+        const txs = getBlockTxList(b);
+        const isTip = i === latestIdx && i > 0;
+        const cls = isTip ? "block-cube-latest" : "block-cube-confirmed";
+        blocksHtml.push(`
+          <button type="button" onclick="openBlockModal(${i})" class="${cls} rounded-xl px-2.5 py-1.5 min-w-[74px] shrink-0 text-left transition active:scale-95">
+            <div class="mono text-[9.5px] font-extrabold text-white">#${b.index}</div>
+            <div class="mono text-[8.5px] text-slate-200">${txs.length} tx • D${b.difficulty ?? BASE_DIFFICULTY}</div>
+            <div class="mono text-[8px] text-slate-300/90 truncate">${timeAgo(b.timestamp)}</div>
+          </button>
+        `);
+      }
+
+      wrap.innerHTML = blocksHtml.join("");
     }
 
     function renderSummaryHeader() {
       const audit = auditChainBalancesAndReplay(explorerState.chain);
       explorerState.ledgerBalances = audit.balances || new Map();
+      explorerState.addressStats = audit.statsMap || new Map();
+      explorerState.txIndexMap = audit.txIndexMap || new Map();
       explorerState.confirmedTxCount = audit.txCount || 0;
       explorerState.confirmedVolumeUnits = audit.txVolume || 0n;
       explorerState.totalFeesUnits = audit.feesTotal || 0n;
@@ -1017,7 +1140,9 @@
       const nextRewardUnits = calculateBlockRewardUnits(explorerState.chain.length, mintedUnits);
       const supplyPct = (Number(mintedUnits / UNITS_PER_BIT) / 2100000) * 100;
       const halvingNum = Math.floor(height / Number(HALVING_INTERVAL));
-      const blocksToHalving = Number(HALVING_INTERVAL) - (height % Number(HALVING_INTERVAL));
+      const posInEpoch = height % Number(HALVING_INTERVAL);
+      const blocksToHalving = Number(HALVING_INTERVAL) - posInEpoch;
+      const epochPct = (posInEpoch / Number(HALVING_INTERVAL)) * 100;
 
       const { hashrate, peakHashrate } = computeAggregateHashrate();
       const tipBlock = explorerState.chain[explorerState.chain.length - 1];
@@ -1027,22 +1152,22 @@
       );
       const miners = getLiveMinerCount();
       const memCount = Array.isArray(explorerState.mempool) ? explorerState.mempool.length : 0;
-      const totalAct = buildAllActivitiesList().length;
+      const totalAct = explorerState.chain.length + explorerState.confirmedTxCount + memCount;
       const autoGas = computeAutoGasFeeUnits(height, diff, miners);
 
-      document.getElementById("txtNodeEndpoint").textContent = `${explorerState.nodeUrl || PERMANENT_NODES[0]} • ${explorerState.sourceLabel}`;
+      document.getElementById("txtNodeEndpoint").textContent = `${explorerState.nodeUrl.replace(/^https?:\/\//, "")} • ${explorerState.sourceLabel}`;
       const badge = document.getElementById("badgeLiveLink");
       if (explorerState.meshConnected) {
-        badge.textContent = "MESH LIVE";
-        badge.className = "mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+        badge.textContent = "LIVE";
+        badge.className = "mono text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
       } else if (explorerState.nodeConnected) {
-        badge.textContent = "NODE LIVE";
-        badge.className = "mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30";
+        badge.textContent = "NODE";
+        badge.className = "mono text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30";
       } else {
-        badge.textContent = explorerState.isMiningActive ? "MINER LIVE" : "LEDGER LOKAL";
+        badge.textContent = explorerState.isMiningActive ? "MINER" : "LOKAL";
         badge.className = explorerState.isMiningActive
-          ? "mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/30"
-          : "mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
+          ? "mono text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/30"
+          : "mono text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
       }
 
       document.getElementById("valBlockHeight").textContent = `#${height}`;
@@ -1051,19 +1176,313 @@
       document.getElementById("valPeakHashrate").textContent = `Peak: ${Math.round(peakHashrate).toLocaleString()} H/s`;
       document.getElementById("valMintedSupply").textContent = `${formatUnits(mintedUnits)} BIT`;
       document.getElementById("valSupplyProgress").textContent = `${supplyPct.toFixed(4)}% • Next +${formatUnits(nextRewardUnits)} BIT`;
-      document.getElementById("valMempoolCount").textContent = `${memCount} Pending Tx • ${totalAct} Act`;
+      document.getElementById("valMempoolCount").textContent = `${memCount} Pending • ${totalAct} Act`;
       document.getElementById("valHalvingCountdown").textContent = `Halving #${halvingNum} • Sisa ${blocksToHalving} blk`;
+      document.getElementById("txtHalvingLabel").textContent = `Epoch #${halvingNum} • Menuju Halving #${halvingNum + 1}`;
+      document.getElementById("txtHalvingPct").textContent = `${epochPct.toFixed(1)}%`;
+      document.getElementById("barHalvingProgress").style.width = `${Math.max(1.5, epochPct).toFixed(1)}%`;
+      document.getElementById("txtGasFeeLive").textContent = `Gas: ${formatUnits(autoGas)} BIT`;
 
-      const holdersCount = Array.from(explorerState.ledgerBalances.values()).filter((v) => v > 0n).length;
-      document.getElementById("txtLinkedSummary").textContent =
-        `Tx: ${explorerState.confirmedTxCount} (${formatUnits(explorerState.confirmedVolumeUnits)} BIT) • Gas: ${formatUnits(autoGas)} • Holder: ${holdersCount}`;
-
-      const activeAddr = String(explorerState.activeWalletAddress || "").trim().toLowerCase();
-      const activeBal = activeAddr ? (explorerState.ledgerBalances.get(activeAddr) || 0n) : 0n;
-      document.getElementById("txtAddressBalanceBox").textContent = activeAddr
-        ? `Wallet: ${activeAddr.slice(0, 18)}... • ${formatUnits(activeBal)} BIT`
-        : `Wallet: not-connected • ${holdersCount} alamat aktif di ledger`;
       renderPeerNodeChips();
+    }
+
+    function openDetailModal(badge, title, htmlBody) {
+      document.getElementById("modalBadge").textContent = badge;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = htmlBody;
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.add("hidden");
+    }
+
+    function openBlockModal(heightIndex) {
+      const b = explorerState.chain[heightIndex];
+      if (!b) return;
+      const rew = getBlockRewardUnits(b);
+      const fee = getBlockFeesUnits(b);
+      const txs = getBlockTxList(b);
+      const confs = explorerState.chain.length - heightIndex;
+
+      const txsHtml = txs.length
+        ? txs.map((tx) => `
+          <div onclick="openTxModal('${escHtml(tx.txId || '')}')" class="panel-dark rounded-lg p-2 cursor-pointer hover:border-emerald-400/50 space-y-0.5">
+            <div class="flex items-center justify-between mono text-[9.5px]">
+              <span class="font-bold text-emerald-300">${formatUnits(getTxAmountUnits(tx))} BIT</span>
+              <span class="text-slate-400">Fee ${formatUnits(getTxFeeUnits(tx))}</span>
+            </div>
+            <div class="mono text-[8.5px] text-slate-300 truncate">${escHtml(shortAddr(tx.from))} → ${escHtml(shortAddr(tx.to))}</div>
+            <div class="mono text-[8px] text-slate-500 truncate">TxID: ${escHtml(tx.txId || "-")}</div>
+          </div>
+        `).join("")
+        : `<div class="mono text-[9.5px] text-slate-400 py-1">Tidak ada transaksi transfer (Blok Coinbase murni).</div>`;
+
+      const html = `
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="panel-dark rounded-lg p-2">
+            <div class="text-[8.5px] text-slate-400">Konfirmasi</div>
+            <div class="mono font-bold text-emerald-300">${confs} Konfirmasi</div>
+          </div>
+          <div class="panel-dark rounded-lg p-2">
+            <div class="text-[8.5px] text-slate-400">Difficulty / Nonce</div>
+            <div class="mono font-bold text-sky-300">${b.difficulty ?? BASE_DIFFICULTY} / ${b.nonce ?? 0}</div>
+          </div>
+          <div class="panel-dark rounded-lg p-2">
+            <div class="text-[8.5px] text-slate-400">Reward Blok</div>
+            <div class="mono font-bold text-amber-300">+${formatUnits(rew)} BIT</div>
+          </div>
+          <div class="panel-dark rounded-lg p-2">
+            <div class="text-[8.5px] text-slate-400">Total Biaya (Gas)</div>
+            <div class="mono font-bold text-violet-300">${formatUnits(fee)} BIT</div>
+          </div>
+        </div>
+
+        <div class="panel-dark rounded-lg p-2 space-y-1.5">
+          <div>
+            <div class="text-[8.5px] text-slate-400">Waktu Ditambang</div>
+            <div class="mono text-[9.5px] text-slate-200">${escHtml(formatDateTime(b.timestamp))} (${timeAgo(b.timestamp)})</div>
+          </div>
+          <div>
+            <div class="text-[8.5px] text-slate-400 flex justify-between">
+              <span>Penambang (Miner)</span>
+              <button type="button" onclick="openAddressModal('${escHtml(b.miner || '')}')" class="text-sky-300 font-bold hover:underline">Lihat Alamat</button>
+            </div>
+            <div onclick="copyText('${escHtml(b.miner || '')}', 'Alamat disalin!')" class="mono text-[9px] text-amber-200 break-all cursor-pointer">${escHtml(b.miner || "GENESIS")}</div>
+          </div>
+          <div>
+            <div class="text-[8.5px] text-slate-400 flex justify-between">
+              <span>Hash Blok</span>
+              <button type="button" onclick="copyText('${escHtml(b.hash || '')}', 'Hash disalin!')" class="text-sky-300 hover:underline">Salin</button>
+            </div>
+            <div class="mono text-[8.5px] text-slate-300 break-all">${escHtml(b.hash || "-")}</div>
+          </div>
+          <div>
+            <div class="text-[8.5px] text-slate-400">Prev Hash</div>
+            <div class="mono text-[8.5px] text-slate-400 break-all">${escHtml(b.prevHash || "-")}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="mono text-[9.5px] font-bold text-slate-200">Transaksi di Blok #${b.index} (${txs.length})</div>
+          ${txsHtml}
+        </div>
+      `;
+      openDetailModal("RINCIAN BLOK", `Blok #${b.index}`, html);
+    }
+
+    function openTxModal(txId) {
+      let tx = explorerState.txIndexMap.get(String(txId));
+      let isPending = false;
+      if (!tx) {
+        tx = (explorerState.mempool || []).find((m) => m && String(m.txId) === String(txId));
+        if (tx) isPending = true;
+      }
+      if (!tx) {
+        showToast("Transaksi tidak ditemukan");
+        return;
+      }
+
+      const amt = getTxAmountUnits(tx);
+      const fee = getTxFeeUnits(tx);
+      const statusBadge = isPending
+        ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-400/30 mono text-[9px] font-bold">MEMPOOL (PENDING)</span>`
+        : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mono text-[9px] font-bold">TERKONFIRMASI (${tx.confirmations}x)</span>`;
+
+      const html = `
+        <div class="flex items-center justify-between panel-dark rounded-lg p-2">
+          ${statusBadge}
+          <span class="mono font-extrabold text-amber-300 text-xs">${formatUnits(amt)} BIT</span>
+        </div>
+
+        <div class="panel-dark rounded-lg p-2 space-y-1.5">
+          <div>
+            <div class="text-[8.5px] text-slate-400 flex justify-between">
+              <span>TXID</span>
+              <button type="button" onclick="copyText('${escHtml(tx.txId || '')}', 'TxID disalin!')" class="text-sky-300 hover:underline">Salin</button>
+            </div>
+            <div class="mono text-[8.5px] text-slate-200 break-all">${escHtml(tx.txId || "-")}</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80">
+            <div>
+              <div class="text-[8.5px] text-slate-400">Blok</div>
+              <div class="mono text-[9.5px] font-bold text-sky-300">
+                ${isPending ? "Menunggu blok..." : `<button type="button" onclick="openBlockModal(${tx.blockIndex})" class="hover:underline">#${tx.blockIndex}</button>`}
+              </div>
+            </div>
+            <div>
+              <div class="text-[8.5px] text-slate-400">Biaya Jaringan (Gas)</div>
+              <div class="mono text-[9.5px] font-bold text-violet-300">${formatUnits(fee)} BIT</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[8.5px] text-slate-400">Waktu</div>
+            <div class="mono text-[9px] text-slate-300">${escHtml(formatDateTime(tx.blockTimestamp || tx.timestamp))}</div>
+          </div>
+        </div>
+
+        <div class="panel-dark rounded-lg p-2 space-y-2">
+          <div>
+            <div class="text-[8.5px] text-slate-400 flex justify-between">
+              <span>Dari (Pengirim)</span>
+              <button type="button" onclick="openAddressModal('${escHtml(tx.from || '')}')" class="text-sky-300 font-bold hover:underline">Cek Alamat</button>
+            </div>
+            <div class="mono text-[8.5px] text-rose-300 break-all">${escHtml(tx.from || "-")}</div>
+          </div>
+          <div class="border-t border-slate-800/80 pt-1.5">
+            <div class="text-[8.5px] text-slate-400 flex justify-between">
+              <span>Ke (Penerima)</span>
+              <button type="button" onclick="openAddressModal('${escHtml(tx.to || '')}')" class="text-sky-300 font-bold hover:underline">Cek Alamat</button>
+            </div>
+            <div class="mono text-[8.5px] text-emerald-300 break-all">${escHtml(tx.to || "-")}</div>
+          </div>
+        </div>
+
+        <div class="panel-dark rounded-lg p-2 space-y-1">
+          <div class="text-[8.5px] text-slate-400 font-bold">Bukti Kriptografi (ECDSA P-256)</div>
+          <div class="mono text-[8px] text-slate-400 break-all">Nonce: ${escHtml(tx.txNonce || "-")}</div>
+          <div class="mono text-[8px] text-slate-400 break-all">Signature: ${escHtml(String(tx.signatureHex || "-").slice(0, 64))}...</div>
+        </div>
+      `;
+      openDetailModal("RINCIAN TRANSAKSI", shortAddr(tx.txId, 12), html);
+    }
+
+    function openAddressModal(addr) {
+      const clean = String(addr || "").trim().toLowerCase();
+      if (!clean || clean === "genesis") {
+        showToast("Alamat genesis sistem");
+        return;
+      }
+      const st = explorerState.addressStats.get(clean) || {
+        address: clean,
+        balance: 0n,
+        totalReceived: 0n,
+        totalSent: 0n,
+        totalFeesPaid: 0n,
+        totalMinedReward: 0n,
+        minedBlocks: [],
+        txHistory: []
+      };
+
+      const pendingOut = (explorerState.mempool || []).filter((t) => String(t.from || "").toLowerCase() === clean);
+      const pendingIn = (explorerState.mempool || []).filter((t) => String(t.to || "").toLowerCase() === clean);
+
+      const txRowsHtml = st.txHistory.slice().reverse().map((t) => {
+        const isIn = t.direction === "IN";
+        return `
+          <div onclick="openTxModal('${escHtml(t.txId || '')}')" class="panel-dark rounded-lg p-2 cursor-pointer hover:border-sky-400/50 space-y-0.5">
+            <div class="flex items-center justify-between mono text-[9.5px]">
+              <span class="font-bold ${isIn ? "text-emerald-300" : "text-rose-300"}">${isIn ? "+" : "-"}${formatUnits(getTxAmountUnits(t))} BIT</span>
+              <span class="text-slate-400">Blok #${t.blockIndex}</span>
+            </div>
+            <div class="mono text-[8.5px] text-slate-300 truncate">${isIn ? "Dari: " + shortAddr(t.from) : "Ke: " + shortAddr(t.to)}</div>
+            <div class="mono text-[8px] text-slate-500">${escHtml(timeAgo(t.blockTimestamp))}</div>
+          </div>
+        `;
+      }).join("");
+
+      const minedRowsHtml = st.minedBlocks.slice().reverse().slice(0, 20).map((mb) => `
+        <div onclick="openBlockModal(${mb.index})" class="panel-dark rounded-lg px-2 py-1.5 flex items-center justify-between cursor-pointer hover:border-amber-400/50">
+          <div class="mono text-[9.5px] font-bold text-amber-300">Blok #${mb.index}</div>
+          <div class="mono text-[9px] text-emerald-300">+${formatUnits(mb.reward)} BIT</div>
+          <div class="mono text-[8px] text-slate-400">${escHtml(timeAgo(mb.ts))}</div>
+        </div>
+      `).join("");
+
+      const html = `
+        <div class="panel-dark rounded-lg p-2 space-y-1">
+          <div class="text-[8.5px] text-slate-400 flex justify-between">
+            <span>Alamat Publik (Terbuka)</span>
+            <button type="button" onclick="copyText('${escHtml(clean)}', 'Alamat disalin!')" class="text-sky-300 font-bold hover:underline">Salin</button>
+          </div>
+          <div class="mono text-[9px] text-amber-200 break-all font-bold">${escHtml(clean)}</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="panel-dark rounded-lg p-2">
+            <div class="text-[8.5px] text-slate-400">Saldo Tersedia</div>
+            <div class="mono font-extrabold text-emerald-300 text-[11px]">${formatUnits(st.balance)} BIT</div>
+          </div>
+          <div class="panel-dark rounded-lg p-2">
+            <div class="text-[8.5px] text-slate-400">Total Reward Mining</div>
+            <div class="mono font-bold text-amber-300 text-[10.5px]">${formatUnits(st.totalMinedReward)} BIT</div>
+          </div>
+          <div class="panel-dark rounded-lg p-2">
+            <div class="text-[8.5px] text-slate-400">Total Diterima</div>
+            <div class="mono font-bold text-sky-300">${formatUnits(st.totalReceived)} BIT</div>
+          </div>
+          <div class="panel-dark rounded-lg p-2">
+            <div class="text-[8.5px] text-slate-400">Total Dikirim</div>
+            <div class="mono font-bold text-rose-300">${formatUnits(st.totalSent)} BIT</div>
+          </div>
+        </div>
+
+        ${(pendingIn.length || pendingOut.length) ? `
+          <div class="panel-dark rounded-lg p-2 mono text-[9px] text-violet-300">
+            Mempool Pending: ${pendingIn.length} masuk • ${pendingOut.length} keluar
+          </div>
+        ` : ""}
+
+        <div class="space-y-1">
+          <div class="mono text-[9.5px] font-bold text-slate-200">Riwayat Transaksi (${st.txHistory.length})</div>
+          ${txRowsHtml || `<div class="mono text-[9px] text-slate-500">Belum ada transaksi transfer.</div>`}
+        </div>
+
+        <div class="space-y-1">
+          <div class="mono text-[9.5px] font-bold text-slate-200">Blok yang Ditambang (${st.minedBlocks.length})</div>
+          ${minedRowsHtml || `<div class="mono text-[9px] text-slate-500">Belum menambang blok.</div>`}
+        </div>
+      `;
+      openDetailModal("RINCIAN ALAMAT PUBLIK", shortAddr(clean, 10), html);
+    }
+
+    function executeDirectSearch() {
+      const raw = String(document.getElementById("inpSearchFilter").value || "").trim();
+      if (!raw) return;
+      const clean = raw.toLowerCase();
+
+      // Check block height (e.g. "5" or "#5")
+      const numMatch = clean.match(/^#?(\d+)$/);
+      if (numMatch) {
+        const idx = parseInt(numMatch[1], 10);
+        if (idx >= 0 && idx < explorerState.chain.length) {
+          openBlockModal(idx);
+          return;
+        }
+      }
+
+      // Check block hash
+      const blkIdx = explorerState.chain.findIndex((b) => String(b.hash || "").toLowerCase() === clean);
+      if (blkIdx >= 0) {
+        openBlockModal(blkIdx);
+        return;
+      }
+
+      // Check txId (confirmed or mempool)
+      if (explorerState.txIndexMap.has(raw) || explorerState.txIndexMap.has(clean)) {
+        openTxModal(raw);
+        return;
+      }
+      const memTx = (explorerState.mempool || []).find((m) => String(m.txId || "").toLowerCase() === clean);
+      if (memTx) {
+        openTxModal(memTx.txId);
+        return;
+      }
+
+      // Check address
+      if (/^(?:bit|bs:)[0-9a-f]+$/i.test(clean) || explorerState.addressStats.has(clean)) {
+        openAddressModal(clean);
+        return;
+      }
+
+      renderExplorerFeed();
+    }
+
+    function onSearchInput() {
+      explorerState.filterQuery = document.getElementById("inpSearchFilter").value || "";
+      renderExplorerFeed();
     }
 
     function renderExplorerFeed() {
@@ -1072,42 +1491,48 @@
       const tab = explorerState.activeTab;
 
       let rows = [];
+
       if (tab === "blocks") {
         for (let i = explorerState.chain.length - 1; i >= 0; i--) {
           const b = explorerState.chain[i];
           const rew = formatUnits(getBlockRewardUnits(b));
+          const txs = getBlockTxList(b);
           rows.push({
-            title: i === 0 ? "GENESIS BLOCK #0" : `BLOK #${b.index} (+${rew} BIT)`,
-            sub: `Miner: ${b.miner || "GENESIS"} • Hash: ${b.hash}`,
-            meta: `Diff ${b.difficulty ?? BASE_DIFFICULTY} • Nonce ${b.nonce ?? 0}`,
-            accent: "text-amber-300"
+            kind: "block",
+            id: i,
+            title: i === 0 ? "GENESIS BLOCK #0" : `BLOK #${b.index} • +${rew} BIT`,
+            sub: `Miner: ${shortAddr(b.miner || "GENESIS")} • ${txs.length} Tx • ${timeAgo(b.timestamp)}`,
+            meta: `Hash: ${String(b.hash || "").slice(0, 22)}... • Diff ${b.difficulty ?? BASE_DIFFICULTY}`,
+            accent: "text-amber-300",
+            searchText: `${b.index} ${b.hash} ${b.miner} block blok`
           });
         }
       } else if (tab === "tx") {
         for (let i = explorerState.chain.length - 1; i >= 1; i--) {
           const b = explorerState.chain[i];
-          const blockTxs = getBlockTxList(b);
-          for (const oneTx of blockTxs) {
-            const amt = formatUnits(getTxAmountUnits(oneTx));
-            const fee = formatUnits(getTxFeeUnits(oneTx));
+          for (const tx of getBlockTxList(b)) {
             rows.push({
-              title: `TX BLOK #${b.index} • ${amt} BIT`,
-              sub: `Dari: ${oneTx.from} → Ke: ${oneTx.to}`,
-              meta: `Fee: ${fee} BIT • TxID: ${String(oneTx.txId || "").slice(0, 18)}...`,
-              accent: "text-emerald-300"
+              kind: "tx",
+              id: tx.txId,
+              title: `TX BLOK #${b.index} • ${formatUnits(getTxAmountUnits(tx))} BIT`,
+              sub: `${shortAddr(tx.from)} → ${shortAddr(tx.to)}`,
+              meta: `Fee ${formatUnits(getTxFeeUnits(tx))} BIT • ${timeAgo(b.timestamp)} • ID: ${String(tx.txId || "").slice(0, 14)}...`,
+              accent: "text-emerald-300",
+              searchText: `${tx.txId} ${tx.from} ${tx.to} ${b.index} tx`
             });
           }
         }
       } else if (tab === "mempool") {
         for (const tx of explorerState.mempool || []) {
           if (!tx) continue;
-          const amt = formatUnits(getTxAmountUnits(tx));
-          const fee = formatUnits(getTxFeeUnits(tx));
           rows.push({
-            title: `PENDING TX • ${amt} BIT`,
-            sub: `Dari: ${tx.from} → Ke: ${tx.to}`,
-            meta: `Fee: ${fee} BIT • TxID: ${String(tx.txId || "").slice(0, 18)}...`,
-            accent: "text-violet-300"
+            kind: "tx",
+            id: tx.txId,
+            title: `PENDING TX • ${formatUnits(getTxAmountUnits(tx))} BIT`,
+            sub: `${shortAddr(tx.from)} → ${shortAddr(tx.to)}`,
+            meta: `Fee ${formatUnits(getTxFeeUnits(tx))} BIT • Menunggu konfirmasi`,
+            accent: "text-violet-300",
+            searchText: `${tx.txId} ${tx.from} ${tx.to} mempool pending`
           });
         }
       } else if (tab === "balances") {
@@ -1116,47 +1541,100 @@
           .sort((a, b) => (b[1] > a[1] ? 1 : (b[1] < a[1] ? -1 : 0)));
         const activeAddr = String(explorerState.activeWalletAddress || "").trim().toLowerCase();
         for (const [addr, bal] of entries) {
+          const st = explorerState.addressStats.get(addr);
           const isActive = activeAddr && addr === activeAddr;
           rows.push({
+            kind: "address",
+            id: addr,
             title: `${isActive ? "★ " : ""}${formatUnits(bal)} BIT`,
-            sub: `Alamat: ${addr}`,
-            meta: isActive ? "Dompet Aktif di Miner" : "Saldo Terverifikasi Ledger",
-            accent: isActive ? "text-amber-300" : "text-emerald-300"
+            sub: addr,
+            meta: `${st ? st.minedBlocks.length : 0} blok ditambang • ${st ? st.txHistory.length : 0} tx${isActive ? " • Wallet Aktif" : ""}`,
+            accent: isActive ? "text-amber-300" : "text-emerald-300",
+            searchText: `${addr} saldo balance holder`
+          });
+        }
+      } else if (tab === "history") {
+        for (let i = explorerState.chain.length - 1; i >= 1; i--) {
+          const b = explorerState.chain[i];
+          rows.push({
+            kind: "block",
+            id: i,
+            title: `MINING #${b.index} • +${formatUnits(getBlockRewardUnits(b) + getBlockFeesUnits(b))} BIT`,
+            sub: `Penambang: ${shortAddr(b.miner || "")}`,
+            meta: `${formatDateTime(b.timestamp)} • Diff ${b.difficulty ?? BASE_DIFFICULTY}`,
+            accent: "text-sky-300",
+            searchText: `${b.index} ${b.miner} ${b.hash} mining riwayat`
           });
         }
       } else {
-        rows = buildAllActivitiesList().map((it) => ({
-          title: it.title,
-          sub: it.sub,
-          meta: it.hashOrId ? `Ref: ${it.hashOrId.slice(0, 22)}${it.hashOrId.length > 22 ? "..." : ""}` : it.badge,
-          accent: it.kind === "mempool" ? "text-violet-300" : (it.kind === "tx" ? "text-emerald-300" : "text-amber-300")
-        }));
+        // Tab "Semua" (Mempool + Confirmed Tx + Blocks + Logs)
+        for (const tx of explorerState.mempool || []) {
+          if (!tx) continue;
+          rows.push({
+            kind: "tx",
+            id: tx.txId,
+            title: `PENDING TX • ${formatUnits(getTxAmountUnits(tx))} BIT`,
+            sub: `${shortAddr(tx.from)} → ${shortAddr(tx.to)}`,
+            meta: `Fee ${formatUnits(getTxFeeUnits(tx))} BIT • MEMPOOL`,
+            accent: "text-violet-300",
+            searchText: `${tx.txId} ${tx.from} ${tx.to} mempool pending`
+          });
+        }
+        for (let i = explorerState.chain.length - 1; i >= 0; i--) {
+          const b = explorerState.chain[i];
+          for (const tx of getBlockTxList(b)) {
+            rows.push({
+              kind: "tx",
+              id: tx.txId,
+              title: `TX KONFIRMASI (Blok #${b.index}) • ${formatUnits(getTxAmountUnits(tx))} BIT`,
+              sub: `${shortAddr(tx.from)} → ${shortAddr(tx.to)}`,
+              meta: `Gas ${formatUnits(getTxFeeUnits(tx))} BIT • ${timeAgo(b.timestamp)}`,
+              accent: "text-emerald-300",
+              searchText: `${tx.txId} ${tx.from} ${tx.to} ${b.index} tx`
+            });
+          }
+          rows.push({
+            kind: "block",
+            id: i,
+            title: i === 0 ? "GENESIS BLOCK #0" : `BLOK #${b.index} • +${formatUnits(getBlockRewardUnits(b))} BIT`,
+            sub: `Miner: ${shortAddr(b.miner || "GENESIS")} • Diff ${b.difficulty ?? BASE_DIFFICULTY}`,
+            meta: `${timeAgo(b.timestamp)} • Nonce ${b.nonce ?? 0}`,
+            accent: "text-amber-300",
+            searchText: `${b.index} ${b.hash} ${b.miner} blok block`
+          });
+        }
       }
 
       if (q) {
         rows = rows.filter((r) =>
           String(r.title || "").toLowerCase().includes(q) ||
           String(r.sub || "").toLowerCase().includes(q) ||
-          String(r.meta || "").toLowerCase().includes(q)
+          String(r.meta || "").toLowerCase().includes(q) ||
+          String(r.searchText || "").toLowerCase().includes(q)
         );
       }
 
       if (!rows.length) {
-        listEl.innerHTML = `<div class="panel-dark rounded-xl p-3 text-center mono text-[11px] text-slate-400">Tidak ada data aktivitas yang cocok.</div>`;
+        listEl.innerHTML = `<div class="panel-dark rounded-xl p-3 text-center mono text-[10.5px] text-slate-400">Tidak ada data yang cocok.</div>`;
         return;
       }
 
-      listEl.innerHTML = rows.slice(0, 120).map((r) => {
-        const escTitle = String(r.title || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const escSub = String(r.sub || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const escMeta = String(r.meta || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const clickAddrMatch = String(r.sub || "").match(/(?:bit|bs:)[0-9a-f]{38}/i);
-        const filterAttr = clickAddrMatch ? ` onclick="applyAddressFilter('${clickAddrMatch[0]}')" title="Klik untuk filter alamat"` : "";
+      listEl.innerHTML = rows.slice(0, 150).map((r) => {
+        const clickHandler = r.kind === "block"
+          ? `openBlockModal(${r.id})`
+          : r.kind === "tx"
+            ? `openTxModal('${escHtml(r.id)}')`
+            : r.kind === "address"
+              ? `openAddressModal('${escHtml(r.id)}')`
+              : "";
         return `
-          <div${filterAttr} class="panel-dark rounded-xl px-2.5 py-2 space-y-0.5 ${clickAddrMatch ? "cursor-pointer hover:border-violet-400/50" : ""}">
-            <div class="mono text-[10.5px] font-extrabold ${r.accent} truncate">${escTitle}</div>
-            <div class="mono text-[9.5px] text-slate-200 break-all">${escSub}</div>
-            <div class="mono text-[9px] text-slate-400 truncate">${escMeta}</div>
+          <div ${clickHandler ? `onclick="${clickHandler}"` : ""} class="panel-dark rounded-xl px-2.5 py-2 space-y-0.5 cursor-pointer hover:border-violet-400/50 transition active:scale-[0.995]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="mono text-[10px] font-extrabold ${r.accent} truncate">${escHtml(r.title)}</div>
+              <span class="mono text-[8px] text-slate-500 shrink-0">Detail ›</span>
+            </div>
+            <div class="mono text-[9px] text-slate-200 break-all">${escHtml(r.sub)}</div>
+            <div class="mono text-[8.5px] text-slate-400 truncate">${escHtml(r.meta)}</div>
           </div>
         `;
       }).join("");
@@ -1164,24 +1642,15 @@
 
     function setActiveTab(tabName) {
       explorerState.activeTab = tabName;
-      const tabs = { all: "tabAll", blocks: "tabBlocks", tx: "tabTx", mempool: "tabMempool", balances: "tabBalances" };
+      const tabs = { all: "tabAll", blocks: "tabBlocks", tx: "tabTx", mempool: "tabMempool", balances: "tabBalances", history: "tabHistory" };
       for (const [k, btnId] of Object.entries(tabs)) {
         const btn = document.getElementById(btnId);
         if (!btn) continue;
         btn.className = k === tabName
-          ? "py-1.5 rounded-lg mono text-[9.5px] font-bold bg-amber-400 text-slate-950"
-          : "py-1.5 rounded-lg mono text-[9.5px] font-bold bg-slate-900 text-slate-300 border border-slate-800";
+          ? "py-1.5 rounded-lg mono text-[9px] font-bold bg-amber-400 text-slate-950"
+          : "py-1.5 rounded-lg mono text-[9px] font-bold bg-slate-900 text-slate-300 border border-slate-800";
       }
       renderExplorerFeed();
-    }
-
-    function applyAddressFilter(addr) {
-      const inp = document.getElementById("inpSearchFilter");
-      if (!inp) return;
-      const clean = String(addr || "").trim().toLowerCase();
-      explorerState.filterQuery = explorerState.filterQuery === clean ? "" : clean;
-      inp.value = explorerState.filterQuery;
-      setActiveTab("all");
     }
 
     async function selectPermanentNode(idx) {
@@ -1208,9 +1677,7 @@
       if (msg.pktId) {
         if (seenMeshPackets.has(msg.pktId)) return;
         seenMeshPackets.add(msg.pktId);
-        if (seenMeshPackets.size > 600) {
-          seenMeshPackets.delete(seenMeshPackets.values().next().value);
-        }
+        if (seenMeshPackets.size > 800) seenMeshPackets.delete(seenMeshPackets.values().next().value);
       }
 
       if (msg.type === "miner_heartbeat" && msg.payload) {
@@ -1242,7 +1709,6 @@
           if (check.valid) {
             explorerState.chain = incomingChain;
             explorerState.sourceLabel = "LIVE_P2P";
-            explorerState.powLogs.push(`P2P tip synced to Block #${incomingChain.length - 1}`);
             document.getElementById("txtLastSync").textContent = `Live: ${new Date().toLocaleTimeString([], { hour12: false })}`;
             scheduleFastRender();
           }
@@ -1283,7 +1749,10 @@
           explorerState.meshConnected = true;
           renderSummaryHeader();
           try {
-            ws.send(mqttPkt(0x82, mqttConcat(new Uint8Array([0, 1]), mqttEncStr(GLOBAL_P2P_TOPIC), new Uint8Array([0]))));
+            let pid = 1;
+            for (const topic of GLOBAL_P2P_TOPICS) {
+              ws.send(mqttPkt(0x82, mqttConcat(new Uint8Array([0, pid++]), mqttEncStr(topic), new Uint8Array([0]))));
+            }
           } catch (_) {}
           broadcastExplorerPacket("chain_request", { height: Math.max(0, explorerState.chain.length - 1) });
         } else if (type === 0x30) {
@@ -1317,14 +1786,14 @@
     async function refreshAllLedgerData(showStamp = false) {
       await loadLocalLedgerSnapshot();
       renderSummaryHeader();
+      renderVisualBlocksStrip();
       renderExplorerFeed();
 
-      // Sync remote node in background without blocking local instant read
       syncWithNodeEndpoint().then(() => {
         verifyChainIntegrityStrict(explorerState.chain).then((check) => {
           const auditEl = document.getElementById("txtLedgerAudit");
           if (auditEl) {
-            auditEl.textContent = check.valid ? `Ledger: OK (${explorerState.chain.length} blok)` : `Audit: ${check.reason}`;
+            auditEl.textContent = check.valid ? `Ledger: OK (${explorerState.chain.length} blk)` : `Audit: ${check.reason}`;
             auditEl.className = check.valid ? "text-emerald-300 shrink-0" : "text-rose-400 shrink-0";
           }
           scheduleFastRender();
@@ -1338,7 +1807,7 @@
 
     window.addEventListener("storage", (ev) => {
       if (!ev) return;
-      if (ev.key === STORAGE_KEY || ev.key === ENC_STORAGE_KEY || ev.key === "bit_node_url" || ev.key === "bit_lightning_channels_v1") {
+      if (STORAGE_KEYS_PRIORITY.includes(ev.key) || ev.key === "bit_node_url" || ev.key === "bit_lightning_channels_v1") {
         if (ev.newValue) {
           parseStoredSnapshot(ev.newValue).then((parsed) => {
             if (parsed && applySnapshotObject(parsed, "LIVE_STORAGE")) {
@@ -1351,8 +1820,8 @@
       }
     });
 
-    if (syncChannel) {
-      syncChannel.onmessage = (ev) => {
+    for (const ch of syncChannels) {
+      ch.onmessage = (ev) => {
         const msg = ev && ev.data;
         if (msg && msg.type === "chain_synced" && msg.payload && Array.isArray(msg.payload.chain)) {
           applySnapshotObject({ chain: msg.payload.chain }, "LIVE_P2P");
@@ -1364,33 +1833,39 @@
     }
 
     (async function initExplorer() {
-      // Instant first paint from localStorage before async IDB/network
-      try {
-        const quickRaw = localStorage.getItem(STORAGE_KEY);
-        if (quickRaw) {
-          const quickParsed = JSON.parse(quickRaw);
-          applySnapshotObject(quickParsed, "INSTANT");
-          renderSummaryHeader();
-          renderExplorerFeed();
-        }
-      } catch (_) {}
+      for (const k of STORAGE_KEYS_PRIORITY) {
+        try {
+          const quickRaw = localStorage.getItem(k);
+          if (quickRaw) {
+            const quickParsed = JSON.parse(quickRaw);
+            if (applySnapshotObject(quickParsed, "INSTANT")) {
+              renderSummaryHeader();
+              renderVisualBlocksStrip();
+              renderExplorerFeed();
+              break;
+            }
+          }
+        } catch (_) {}
+      }
 
       await refreshAllLedgerData(true);
       const inp = document.getElementById("inpExplorerNodeUrl");
       if (inp) inp.value = explorerState.nodeUrl;
       connectExplorerMesh();
 
-      // Fast polling for same-origin/cross-tab miner state updates
       setInterval(() => {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (applySnapshotObject(parsed, "LIVE_SYNC")) {
-              scheduleFastRender();
+        for (const k of STORAGE_KEYS_PRIORITY) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (applySnapshotObject(parsed, "LIVE_SYNC")) {
+                scheduleFastRender();
+                break;
+              }
             }
-          }
-        } catch (_) {}
+          } catch (_) {}
+        }
       }, 900);
 
       setInterval(() => {
